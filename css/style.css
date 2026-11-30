@@ -476,3 +476,335 @@ body {
   .blob, .hero-emoji { animation: none !important; }
   .view, .cat, .item { animation-duration: 0.01s !important; }
 }
+
+/* ═══════════════════════════════════════════════
+   СЛАЙДЫ
+   ═══════════════════════════════════════════════ */
+.stage {
+  overflow: hidden;
+  width: 100%;
+}
+.track {
+  display: flex;
+  width: 200%;
+  transform: translateX(0);
+  transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+}
+.track.at-2 { transform: translateX(-50%); }
+.slide {
+  width: 50%;
+  flex-shrink: 0;
+  padding-bottom: 46px;
+}
+
+.dots {
+  display: flex;
+  justify-content: center;
+  gap: 9px;
+  margin-top: -30px;
+  margin-bottom: 8px;
+}
+.dot {
+  width: 9px; height: 9px;
+  border-radius: 999px;
+  border: none;
+  background: rgba(255, 255, 255, 0.22);
+  cursor: pointer;
+  padding: 0;
+  transition: width 0.3s, background 0.3s;
+}
+.dot.is-active {
+  width: 26px;
+  background: linear-gradient(90deg, var(--accent), var(--accent-2));
+  box-shadow: 0 2px 12px rgba(249, 115, 22, 0.5);
+}
+
+/* тизер игры на слайде 1 */
+.game-teaser {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  width: 100%;
+  margin-top: 16px;
+  padding: 16px 18px;
+  border-radius: var(--radius);
+  cursor: pointer;
+  text-align: left;
+  color: var(--ink);
+  font-family: var(--font);
+  -webkit-tap-highlight-color: transparent;
+  opacity: 0;
+  animation: rise 0.65s cubic-bezier(0.22, 1, 0.36, 1) 0.3s forwards;
+  transition: transform 0.3s, border-color 0.3s;
+}
+.game-teaser:hover { border-color: rgba(16, 163, 46, 0.55); transform: translateY(-3px); }
+.game-teaser:active { transform: scale(0.975); }
+.game-teaser-ico {
+  width: 54px; height: 54px;
+  display: grid; place-items: center;
+  font-size: 26px;
+  border-radius: 18px;
+  background: linear-gradient(140deg, rgba(16, 163, 46, 0.55), rgba(33, 160, 56, 0.2));
+  border: 1px solid rgba(76, 217, 100, 0.35);
+  box-shadow: 0 8px 22px rgba(16, 163, 46, 0.35), inset 0 1px 0 rgba(255,255,255,0.35);
+}
+.game-teaser-body { flex: 1; display: flex; flex-direction: column; gap: 3px; }
+.game-teaser-body strong { font-size: 16.5px; font-weight: 800; }
+.game-teaser-body small { font-size: 12.5px; color: var(--ink-dim); font-weight: 500; }
+
+/* ═══════════════════════════════════════════════
+   ИГРА · Сбербанк симулятор
+   ═══════════════════════════════════════════════ */
+.game-head {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 22px;
+}
+.game-logo {
+  width: 66px; height: 66px;
+  display: grid; place-items: center;
+  font-size: 34px;
+  border-radius: 22px;
+  background: linear-gradient(140deg, #21a038, #0d7a2b);
+  box-shadow:
+    0 12px 32px rgba(16, 163, 46, 0.45),
+    inset 0 1px 0 rgba(255, 255, 255, 0.45),
+    inset 0 -3px 8px rgba(0, 0, 0, 0.25);
+}
+.game-tag {
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 0.2em;
+  color: #4cd964;
+}
+.game-title {
+  font-family: var(--display);
+  font-size: 25px;
+  font-weight: 800;
+  line-height: 1.2;
+  margin-top: 5px;
+  text-shadow: 0 4px 26px rgba(0, 0, 0, 0.55);
+}
+
+/* банк */
+.bank {
+  border-radius: var(--radius);
+  padding: 22px 20px;
+  text-align: center;
+  margin-bottom: 22px;
+  background:
+    linear-gradient(150deg, rgba(33, 160, 56, 0.28) 0%, rgba(255, 255, 255, 0.05) 55%, rgba(255,255,255,0.03) 100%);
+  border-color: rgba(76, 217, 100, 0.3);
+}
+.bank-label {
+  font-size: 11.5px;
+  font-weight: 800;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.55);
+}
+.bank-balance {
+  font-family: var(--display);
+  font-size: clamp(32px, 9vw, 42px);
+  font-weight: 800;
+  margin: 8px 0 6px;
+  color: #eaffef;
+  text-shadow: 0 0 34px rgba(76, 217, 100, 0.55);
+  font-variant-numeric: tabular-nums;
+  word-break: break-all;
+}
+.bank-balance i {
+  font-style: normal;
+  font-size: 0.6em;
+  color: #4cd964;
+}
+.bank-rate {
+  display: inline-block;
+  font-size: 13px;
+  font-weight: 700;
+  color: #4cd964;
+  background: rgba(76, 217, 100, 0.12);
+  border: 1px solid rgba(76, 217, 100, 0.3);
+  padding: 5px 14px;
+  border-radius: 999px;
+}
+
+/* зона тапа */
+.tapzone {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-bottom: 24px;
+}
+.tap-btn {
+  position: relative;
+  width: 148px; height: 148px;
+  border-radius: 50%;
+  border: none;
+  cursor: pointer;
+  background:
+    radial-gradient(circle at 32% 28%, #7bf596 0%, #21a038 42%, #0a5e20 100%);
+  box-shadow:
+    0 18px 48px rgba(16, 163, 46, 0.55),
+    inset 0 3px 6px rgba(255, 255, 255, 0.55),
+    inset 0 -8px 18px rgba(0, 0, 0, 0.35),
+    0 0 0 10px rgba(76, 217, 100, 0.12);
+  transition: transform 0.08s ease, box-shadow 0.2s;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+}
+.tap-btn:active,
+.tap-btn.is-hit {
+  transform: scale(0.92);
+  box-shadow:
+    0 8px 24px rgba(16, 163, 46, 0.5),
+    inset 0 3px 6px rgba(255, 255, 255, 0.4),
+    inset 0 -6px 14px rgba(0, 0, 0, 0.4),
+    0 0 0 6px rgba(76, 217, 100, 0.18);
+}
+.tap-glyph {
+  font-family: var(--display);
+  font-size: 58px;
+  font-weight: 800;
+  color: #f2fff5;
+  text-shadow: 0 4px 14px rgba(0, 0, 0, 0.4);
+  pointer-events: none;
+}
+.tap-hint {
+  margin-top: 12px;
+  font-size: 13px;
+  font-weight: 700;
+  color: rgba(255, 255, 255, 0.5);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+.floaters {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: visible;
+}
+.floater {
+  position: absolute;
+  left: 50%;
+  top: 46px;
+  font-family: var(--display);
+  font-size: 21px;
+  font-weight: 800;
+  color: #7bf596;
+  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.6);
+  animation: floatUp 0.9s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  transform: translateX(-50%);
+  white-space: nowrap;
+}
+@keyframes floatUp {
+  0%   { opacity: 0; transform: translate(-50%, 8px) scale(0.7); }
+  18%  { opacity: 1; transform: translate(-50%, -6px) scale(1.08); }
+  100% { opacity: 0; transform: translate(-50%, -78px) scale(1); }
+}
+
+/* апгрейды */
+.upgrades { display: flex; flex-direction: column; gap: 12px; }
+.upg {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  width: 100%;
+  padding: 14px 15px;
+  border-radius: 20px;
+  text-align: left;
+  color: var(--ink);
+  font-family: var(--font);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform 0.15s, border-color 0.25s, opacity 0.25s;
+}
+.upg:hover { border-color: rgba(76, 217, 100, 0.4); }
+.upg:active { transform: scale(0.975); }
+.upg:disabled { opacity: 0.45; cursor: default; filter: grayscale(0.4); }
+.upg:disabled:hover { border-color: var(--stroke); }
+.upg-ico {
+  width: 46px; height: 46px;
+  display: grid; place-items: center;
+  font-size: 22px;
+  border-radius: 15px;
+  background: rgba(76, 217, 100, 0.14);
+  border: 1px solid rgba(76, 217, 100, 0.28);
+  flex-shrink: 0;
+}
+.upg-body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.upg-body strong { font-size: 14.5px; font-weight: 800; }
+.upg-body small { font-size: 12px; color: var(--ink-dim); font-weight: 500; }
+.upg-buy {
+  text-align: right;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  flex-shrink: 0;
+}
+.upg-cost {
+  font-family: var(--display);
+  font-size: 13.5px;
+  font-weight: 700;
+  color: #4cd964;
+  white-space: nowrap;
+}
+.upg-lvl {
+  font-size: 11px;
+  font-weight: 700;
+  color: rgba(255, 255, 255, 0.45);
+}
+
+/* тост события */
+.event-toast {
+  position: fixed;
+  left: 50%;
+  top: 14%;
+  transform: translate(-50%, -16px);
+  z-index: 50;
+  padding: 12px 20px;
+  border-radius: 999px;
+  font-size: 14px;
+  font-weight: 800;
+  color: #eaffef;
+  background: rgba(10, 40, 20, 0.85);
+  border: 1px solid rgba(76, 217, 100, 0.45);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  box-shadow: 0 14px 40px rgba(0, 0, 0, 0.5);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.35s, transform 0.35s;
+  max-width: 86%;
+  text-align: center;
+}
+.event-toast.show {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+.back-slide {
+  display: block;
+  margin: 26px auto 0;
+  background: none;
+  border: none;
+  color: var(--ink-dim);
+  font-family: var(--font);
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  padding: 10px 18px;
+  border-radius: 999px;
+  transition: color 0.2s, background 0.2s;
+  -webkit-tap-highlight-color: transparent;
+}
+.back-slide:hover { color: var(--ink); background: rgba(255, 255, 255, 0.06); }
+
+@media (max-width: 380px) {
+  .tap-btn { width: 132px; height: 132px; }
+  .tap-glyph { font-size: 50px; }
+  .game-title { font-size: 22px; }
+}
