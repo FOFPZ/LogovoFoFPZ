@@ -221,6 +221,27 @@ body {
   letter-spacing: 0.04em;
 }
 
+/* чипсы-подсказки под шапкой */
+.hero-chips {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 16px;
+}
+.chip {
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: rgba(255, 255, 255, 0.66);
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.13);
+  padding: 6px 13px;
+  border-radius: 999px;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
 /* ── Категории ────────────────────────────────── */
 .cats { display: flex; flex-direction: column; gap: 16px; }
 
@@ -302,6 +323,39 @@ body {
   overflow: hidden;
   text-overflow: ellipsis;
 }
+.cat-body em {
+  font-style: normal;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  color: rgba(255, 255, 255, 0.34);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* свечение карточки по категории + блик-граница */
+.cat[data-go="channel"]:hover { box-shadow: 0 26px 56px rgba(249, 115, 22, 0.3), inset 0 1px 0 rgba(255,255,255,0.28); border-color: rgba(255, 159, 67, 0.5); }
+.cat[data-go="works"]:hover   { box-shadow: 0 26px 56px rgba(34, 211, 238, 0.26), inset 0 1px 0 rgba(255,255,255,0.28); border-color: rgba(34, 211, 238, 0.5); }
+.cat[data-go="about"]:hover   { box-shadow: 0 26px 56px rgba(167, 139, 250, 0.3), inset 0 1px 0 rgba(255,255,255,0.28); border-color: rgba(167, 139, 250, 0.5); }
+.cat::after {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  padding: 1px;
+  background: linear-gradient(115deg, transparent 25%, rgba(255, 255, 255, 0.55) 50%, transparent 75%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  mask-composite: exclude;
+  opacity: 0;
+  transition: opacity 0.35s;
+  pointer-events: none;
+}
+.cat:hover::after { opacity: 1; }
+.cat:hover .cat-ico { transform: scale(1.1) rotate(-7deg); }
+.cat-ico { transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1); }
 .cat-arrow {
   color: rgba(255,255,255,0.5);
   font-size: 19px;
@@ -540,6 +594,67 @@ body {
 }
 .game-teaser:hover { border-color: rgba(16, 163, 46, 0.55); transform: translateY(-3px); }
 .game-teaser:active { transform: scale(0.975); }
+/* бегущий блик по тизеру игры */
+.game-teaser::after {
+  content: "";
+  position: absolute;
+  top: 0; left: -60%;
+  width: 45%; height: 100%;
+  background: linear-gradient(105deg, transparent, rgba(255, 255, 255, 0.22), transparent);
+  transform: skewX(-18deg);
+  animation: sheen 4s ease-in-out infinite;
+  pointer-events: none;
+}
+@keyframes sheen {
+  0%, 55% { left: -60%; }
+  100% { left: 135%; }
+}
+.game-teaser-badge {
+  flex-shrink: 0;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+  color: #06220f;
+  background: linear-gradient(135deg, #7bf596, #21a038);
+  padding: 6px 12px;
+  border-radius: 999px;
+  box-shadow: 0 5px 16px rgba(16, 163, 46, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.55);
+}
+
+/* быстрые ссылки */
+.quick {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+  padding: 14px;
+  border-radius: var(--radius);
+  margin-top: 16px;
+}
+.quick-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 7px;
+  padding: 13px 4px 11px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  color: var(--ink);
+  text-decoration: none;
+  font-size: 11.5px;
+  font-weight: 700;
+  transition: transform 0.25s, border-color 0.25s, background 0.25s, box-shadow 0.25s;
+  -webkit-tap-highlight-color: transparent;
+}
+.quick-item .qi { font-size: 21px; line-height: 1; transition: transform 0.3s; }
+.quick-item:hover {
+  transform: translateY(-4px);
+  background: rgba(255, 255, 255, 0.1);
+  border-color: rgba(255, 255, 255, 0.3);
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.4);
+}
+.quick-item:hover .qi { transform: scale(1.22) rotate(-8deg); }
+.quick-item:active { transform: scale(0.95); }
 .game-teaser-ico {
   width: 54px; height: 54px;
   display: grid; place-items: center;
