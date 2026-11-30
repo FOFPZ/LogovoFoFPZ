@@ -13,7 +13,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Unbounded:wght@600;700;800&display=swap" rel="stylesheet" />
 
-  <link rel="stylesheet" href="css/style.css?v=3" />
+  <link rel="stylesheet" href="css/style.css?v=5" />
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🐺</text></svg>" />
 </head>
 <body>
@@ -142,9 +142,15 @@
             <div class="floaters" id="floaters" aria-hidden="true"></div>
           </div>
 
-          <div class="upgrades" id="upgrades"><!-- JS --></div>
+          <!-- вкладки игры -->
+          <div class="game-tabs" id="gameTabs">
+            <button class="gtab is-active" data-gtab="upg">💳 Апгрейды</button>
+            <button class="gtab" data-gtab="biz">🌍 Бизнесы</button>
+          </div>
 
-          <div class="event-toast" id="eventToast" aria-live="polite"></div>
+          <div class="upgrades" id="upgrades"><!-- JS --></div>
+          <div class="upgrades biz-list" id="bizList" hidden></div>
+          <p class="biz-note" id="bizNote" hidden></p>
 
           <button class="back-slide" data-slide="1">← в меню</button>
         </section>
@@ -157,6 +163,9 @@
         <button class="dot" data-slide="2" aria-label="Слайд 2"></button>
       </div>
     </div>
+
+    <!-- тост событий — вне .stage, чтобы fixed работал -->
+    <div class="event-toast" id="eventToast" aria-live="polite"></div>
 
     <!-- ══════════ 1 · КАНАЛ ══════════ -->
     <section class="view view-sub" id="view-channel">
@@ -261,6 +270,6 @@
 
   </main>
 
-  <script src="js/app.js?v=4"></script>
+  <script src="js/app.js?v=6"></script>
 </body>
 </html>

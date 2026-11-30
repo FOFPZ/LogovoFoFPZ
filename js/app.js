@@ -117,6 +117,20 @@
     { id: "biznes",   ico: "🏢", name: "Свой бизнес",   desc: "+120 ₽/сек",        type: "sec", base: 9000, val: 120 }
   ];
 
+  /* ── Бизнесы по миру ── */
+  var BUSINESSES = [
+    { id: "taxi_msk",   ico: "🚕", name: "Таксопарк",      loc: "Москва, Россия",            base: 500,      val: 15 },
+    { id: "cafe_spb",   ico: "☕", name: "Кафе",           loc: "Санкт-Петербург, Россия",   base: 2500,     val: 50 },
+    { id: "pizza_kzn",  ico: "🍕", name: "Пиццерия",       loc: "Казань, Россия",            base: 12000,    val: 180 },
+    { id: "hotel_schi", ico: "🏖", name: "Отель",          loc: "Сочи, Россия",              base: 60000,    val: 700 },
+    { id: "avto_fleet", ico: "🚐", name: "Автопарк",       loc: "Екатеринбург, Россия",      base: 160000,   val: 1600 },
+    { id: "wine_tbi",   ico: "🍷", name: "Винодельня",     loc: "Тбилиси, Грузия",           base: 400000,   val: 4000 },
+    { id: "resort_bali",ico: "🏝", name: "Курорт",         loc: "Бали, Индонезия",           base: 2000000,  val: 18000 },
+    { id: "mall_baku",  ico: "🏬", name: "Торговый центр", loc: "Баку, Азербайджан",         base: 9000000,  val: 80000 },
+    { id: "tower_dxb",  ico: "🏙", name: "Небоскрёб",      loc: "Дубай, ОАЭ",                base: 40000000, val: 350000 },
+    { id: "startup_sv", ico: "🚀", name: "IT-стартап",     loc: "Силиконовая долина, США",   base: 200000000,val: 1600000 }
+  ];
+
   var EVENTS = [
     { txt: "💚 Кэшбэк начислен: +75 ₽!",      apply: function (s) { s.bal += 75; } },
     { txt: "📦 Комиссия за обслуживание: −30 ₽", apply: function (s) { s.bal = Math.max(0, s.bal - 30); }, warn: true },
@@ -124,10 +138,13 @@
     { txt: "📊 Вклад подрос: +120 ₽",         apply: function (s) { s.bal += 120; } },
     { txt: "☕ Оплатил кофе — банк вернул 15 ₽", apply: function (s) { s.bal += 15; } },
     { txt: "🚨 СМС-оповещение: 0 ₽ · мы щедрые", apply: function () {} },
-    { txt: "💳 Платёж по карте прошёл: +50 ₽", apply: function (s) { s.bal += 50; } }
+    { txt: "💳 Платёж по карте прошёл: +50 ₽", apply: function (s) { s.bal += 50; } },
+    { txt: "🚕 Смена в таксопарке: +180 ₽",   apply: function (s) { if (s.biz && s.biz.taxi_msk) s.bal += 180; } },
+    { txt: "☕ Гости похвалили кофе: +240 ₽", apply: function (s) { if (s.biz && s.biz.cafe_spb) s.bal += 240; } },
+    { txt: "🏝 Туристы заселились: +900 ₽",   apply: function (s) { if (s.biz && s.biz.resort_bali) s.bal += 900; } }
   ];
 
-  var state = { bal: 0, lv: {}, taps: 0 };
+  var state = { bal: 0, lv: {}, biz: {}, taps: 0 };
 
   function load() {
     try {
@@ -137,6 +154,7 @@
         if (d && typeof d.bal === "number") {
           state.bal = d.bal;
           state.lv = d.lv || {};
+          state.biz = d.biz || {};
           state.taps = d.taps || 0;
         }
       }
@@ -148,6 +166,8 @@
 
   function lvl(id) { return state.lv[id] || 0; }
   function cost(u) { return Math.ceil(u.base * Math.pow(1.55, lvl(u.id))); }
+  function bizLvl(id) { return state.biz[id] || 0; }
+  function bizCost(b) { return Math.ceil(b.base * Math.pow(1.6, bizLvl(b.id))); }
 
   function tapPower() {
     var p = 1;
@@ -160,6 +180,9 @@
     var s = 0;
     UPGRADES.forEach(function (u) {
       if (u.type === "sec") s += u.val * lvl(u.id);
+    });
+    BUSINESSES.forEach(function (b) {
+      s += b.val * bizLvl(b.id);
     });
     return s;
   }
@@ -185,6 +208,7 @@
       "+" + fmt(tapPower()) + " ₽ за тап" +
       (ps > 0 ? "  ·  +" + fmt(ps) + " ₽/сек" : "");
     updateUpgrades();
+    updateBiz();
   }
 
   function renderUpgrades() {
@@ -225,6 +249,94 @@
       btn.querySelector(".upg-lvl").textContent = "ур. " + lvl(u.id);
     });
   }
+
+  /* ── бизнесы ── */
+  var elBiz = document.getElementById("bizList");
+  var elBizNote = document.getElementById("bizNote");
+
+  function renderBiz() {
+    if (!elBiz) return;
+    elBiz.innerHTML = "";
+    BUSINESSES.forEach(function (b) {
+      var btn = document.createElement("button");
+      btn.className = "upg glass biz";
+      btn.dataset.id = b.id;
+      btn.innerHTML =
+        '<span class="upg-ico">' + b.ico + "</span>" +
+        '<span class="upg-body"><strong>' + b.name + "</strong>" +
+        '<small class="biz-loc">📍 ' + b.loc + " · +" + fmt(b.val) + " ₽/сек</small></span>" +
+        '<span class="upg-buy"><span class="upg-cost"></span>' +
+        '<span class="upg-lvl"></span></span>';
+      btn.addEventListener("click", function () {
+        var c = bizCost(b);
+        if (state.bal < c) return;
+        var opened = bizLvl(b.id) > 0;
+        state.bal -= c;
+        state.biz[b.id] = bizLvl(b.id) + 1;
+        haptic("success");
+        toast(
+          opened
+            ? "📈 " + b.name + " (" + b.loc.split(",")[0] + ") → ур. " + state.biz[b.id]
+            : "🌍 Открыт бизнес: " + b.name + " · " + b.loc
+        );
+        save();
+        render();
+      });
+      elBiz.appendChild(btn);
+    });
+    updateBiz();
+  }
+
+  function updateBiz() {
+    if (!elBiz) return;
+    var openedCount = 0;
+    BUSINESSES.forEach(function (b) {
+      var btn = elBiz.querySelector('[data-id="' + b.id + '"]');
+      if (!btn) return;
+      var lv = bizLvl(b.id);
+      var c = bizCost(b);
+      if (lv > 0) openedCount++;
+      btn.disabled = state.bal < c;
+      btn.classList.toggle("biz-open", lv > 0);
+      btn.querySelector(".upg-cost").textContent = fmt(c) + " ₽";
+      btn.querySelector(".upg-lvl").textContent =
+        lv > 0 ? "ур. " + lv : "не открыт";
+    });
+    if (elBizNote) {
+      elBizNote.hidden = false;
+      elBizNote.textContent =
+        "Открыто бизнесов: " + openedCount + " из " + BUSINESSES.length +
+        " · доход с бизнесов: +" + fmt(bizIncome()) + " ₽/сек";
+    }
+  }
+
+  function bizIncome() {
+    var s = 0;
+    BUSINESSES.forEach(function (b) { s += b.val * bizLvl(b.id); });
+    return s;
+  }
+
+  /* ── вкладки игры ── */
+  var elUpgWrap = document.getElementById("upgrades");
+  document.querySelectorAll(".gtab").forEach(function (tab) {
+    tab.addEventListener("click", function () {
+      var which = tab.getAttribute("data-gtab");
+      document.querySelectorAll(".gtab").forEach(function (t) {
+        t.classList.toggle("is-active", t === tab);
+      });
+      if (elUpgWrap) elUpgWrap.hidden = which !== "upg";
+      if (elBiz) elBiz.hidden = which !== "biz";
+      if (elBizNote) elBizNote.hidden = which !== "biz";
+      haptic("impact");
+      // перезапуск анимации списка
+      var list = which === "biz" ? elBiz : elUpgWrap;
+      if (list) {
+        list.style.animation = "none";
+        void list.offsetWidth;
+        list.style.animation = "";
+      }
+    });
+  });
 
   function floater(text) {
     if (!elFloat) return;
@@ -294,6 +406,7 @@
 
   load();
   renderUpgrades();
+  renderBiz();
   render();
   scheduleEvent();
 
