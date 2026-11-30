@@ -1,34 +1,45 @@
-/* Логово FoFPZ · Mini App — Telegram integration */
+/* Логово FoFPZ · dark liquid glass — навигация + Telegram */
 (function () {
   "use strict";
 
+  /* ── Навигация по категориям ─────────────────── */
+  var views = document.querySelectorAll(".view");
+
+  function show(id) {
+    var target = document.getElementById("view-" + id);
+    if (!target) return;
+    views.forEach(function (v) { v.classList.remove("is-active"); });
+    // перезапуск анимации появления
+    void target.offsetWidth;
+    target.classList.add("is-active");
+    window.scrollTo({ top: 0, behavior: "instant" in window ? "instant" : "auto" });
+    // лёгкая тактильная отдача в Telegram
+    if (tg && typeof tg.HapticFeedback === "object" && tg.HapticFeedback.impactOccurred) {
+      try { tg.HapticFeedback.impactOccurred("light"); } catch (e) {}
+    }
+  }
+
+  document.querySelectorAll("[data-go]").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      show(btn.getAttribute("data-go"));
+    });
+  });
+  document.querySelectorAll("[data-back]").forEach(function (btn) {
+    btn.addEventListener("click", function () { show("main"); });
+  });
+
+  /* ── Telegram Mini App ────────────────────────── */
   var tg = window.Telegram && window.Telegram.WebApp;
 
   if (tg) {
     try {
-      // вписываемся в тему Telegram
       tg.ready();
       tg.expand();
+      if (typeof tg.setHeaderColor === "function") tg.setHeaderColor("#05070d");
+      if (typeof tg.setBackgroundColor === "function") tg.setBackgroundColor("#05070d");
+      if (typeof tg.disableClosingConfirmation === "function") tg.disableClosingConfirmation();
 
-      if (tg.themeParams) {
-        var p = tg.themeParams;
-        // если Telegram в светлой теме — чуть подкручиваем фон под десигн
-        if (p.bg_color) {
-          document.documentElement.style.setProperty("--tg-bg", p.bg_color);
-        }
-      }
-
-      // цвет шапки/фона, чтобы не было белой полосы
-      if (typeof tg.setHeaderColor === "function") tg.setHeaderColor("#0b0f17");
-      if (typeof tg.setBackgroundColor === "function") tg.setBackgroundColor("#0b0f17");
-
-      // подтверждение при закрытии не нужно — приложение информационное
-      if (typeof tg.disableClosingConfirmation === "function") {
-        tg.disableClosingConfirmation();
-      }
-
-      // клики по ссылкам не должны рвать Mini App —
-      // внешние ссылки открываем через openLink
+      // внешние ссылки — через штатный браузер Telegram
       document.addEventListener("click", function (e) {
         var a = e.target.closest && e.target.closest("a[href]");
         if (!a) return;
@@ -40,18 +51,15 @@
         }
       });
     } catch (err) {
-      // вне Telegram или старая версия API — просто работаем как сайт
-      console.warn("Telegram WebApp init:", err);
+      console.warn("Telegram WebApp:", err);
     }
   }
 
-  // мягкое появление уже есть на CSS; добавляем риппл на карточки для тактильности
-  document.querySelectorAll(".card, .link-row, .btn").forEach(function (el) {
-    el.addEventListener("pointerdown", function () {
-      el.style.willChange = "transform";
+  /* кнопка «назад» на Android / жест Telegram */
+  if (tg && typeof tg.onEvent === "function") {
+    tg.onEvent("viewportChanged", function () {
+      // держим раскрытое состояние
+      if (typeof tg.expand === "function") tg.expand();
     });
-    el.addEventListener("pointerup", function () {
-      setTimeout(function () { el.style.willChange = ""; }, 300);
-    });
-  });
+  }
 })();

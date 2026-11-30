@@ -3,111 +3,211 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="theme-color" content="#0b0f17" />
+  <meta name="theme-color" content="#05070d" />
   <title>Логово FoFPZ</title>
-  <meta name="description" content="Официальная визитка Telegram-канала Логово FoFPZ: канал, автор и работы." />
+  <meta name="description" content="Mini App канала Логово FoFPZ — канал, работы и автор в одном месте." />
 
-  <!-- Telegram Mini App API -->
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Unbounded:wght@600;700;800&display=swap" rel="stylesheet" />
 
   <link rel="stylesheet" href="css/style.css" />
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🐺</text></svg>" />
 </head>
 <body>
-  <!-- фоновое свечение -->
-  <div class="glow glow-1" aria-hidden="true"></div>
-  <div class="glow glow-2" aria-hidden="true"></div>
+
+  <!-- ═══ ЖИДКИЙ ФОН ═══ -->
+  <div class="liquid-bg" aria-hidden="true">
+    <svg class="goo" width="0" height="0">
+      <defs>
+        <filter id="goo">
+          <feGaussianBlur in="SourceGraphic" stdDeviation="26" result="blur" />
+          <feColorMatrix in="blur" mode="matrix"
+            values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 32 -14" result="goo" />
+          <feBlend in="SourceGraphic" in2="goo" />
+        </filter>
+      </defs>
+    </svg>
+    <div class="blob-field">
+      <span class="blob b1"></span>
+      <span class="blob b2"></span>
+      <span class="blob b3"></span>
+      <span class="blob b4"></span>
+    </div>
+    <div class="grain"></div>
+  </div>
 
   <main class="app">
-    <!-- ── Шапка ─────────────────────────────────── -->
-    <header class="hero reveal">
-      <div class="hero-avatar">🐺</div>
-      <div class="hero-badge">MINI APP</div>
-      <h1 class="hero-title">Логово <span class="accent">FoFPZ</span></h1>
-      <p class="hero-sub">Канал, автор и его работы — всё в одном месте</p>
-    </header>
 
-    <!-- ── 1. Канал ──────────────────────────────── -->
-    <section class="card reveal" style="--d: .05s">
-      <div class="card-head">
-        <span class="card-icon icon-channel">📡</span>
-        <div>
-          <h2>Наш канал</h2>
-          <p class="card-sub">Главное логово в Telegram</p>
+    <!-- ══════════ ГЛАВНЫЙ ЭКРАН ══════════ -->
+    <section class="view view-main is-active" id="view-main">
+      <header class="hero">
+        <div class="hero-mark">
+          <span class="hero-emoji">🐺</span>
+          <span class="hero-ring"></span>
         </div>
-      </div>
-      <a class="btn btn-primary" href="https://t.me/LogovoFoFPZ" target="_blank" rel="noopener">
-        <span>Открыть канал</span>
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7M9 7h8v8"/></svg>
-      </a>
+        <div class="hero-badge">MINI&nbsp;APP</div>
+        <h1 class="hero-title">Логово <em>FoFPZ</em></h1>
+        <p class="hero-sub">Выбери категорию</p>
+      </header>
+
+      <nav class="cats">
+        <!-- 1 · Мой канал -->
+        <button class="cat glass" data-go="channel">
+          <span class="cat-num">1</span>
+          <span class="cat-ico ico-1">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21.5 3.5 2.8 10.8c-.9.4-.9 1.7.1 2l4.6 1.5 1.8 5.4c.3.9 1.5 1.1 2 .4l2.5-3 4.7 3.5c.8.6 1.9.1 2.1-.9l3-15.4c.2-1-.8-1.8-1.7-1.4z"/>
+              <path d="M7.5 14.3 21 5.5l-9.3 9.6"/>
+            </svg>
+          </span>
+          <span class="cat-body">
+            <strong>Мой канал</strong>
+            <small>t.me/LogovoFoFPZ</small>
+          </span>
+          <span class="cat-arrow">→</span>
+        </button>
+
+        <!-- 2 · Мои работы -->
+        <button class="cat glass" data-go="works">
+          <span class="cat-num">2</span>
+          <span class="cat-ico ico-2">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M14.7 6.3a4.5 4.5 0 0 0-6 6L3 18l3 3 5.7-5.7a4.5 4.5 0 0 0 6-6L14.5 12 12 9.5l2.7-3.2z"/>
+              <path d="M15 15l5.5 5.5M18.5 12.5 21 15"/>
+            </svg>
+          </span>
+          <span class="cat-body">
+            <strong>Мои работы</strong>
+            <small>VPN · плагин Extra / AyoGram</small>
+          </span>
+          <span class="cat-arrow">→</span>
+        </button>
+
+        <!-- 3 · О себе -->
+        <button class="cat glass" data-go="about">
+          <span class="cat-num">3</span>
+          <span class="cat-ico ico-3">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="8.2" r="3.6"/>
+              <path d="M4.8 20c.6-3.7 3.6-6 7.2-6s6.6 2.3 7.2 6"/>
+              <path d="M18.5 3.5l.7 1.8 1.8.7-1.8.7-.7 1.8-.7-1.8-1.8-.7 1.8-.7z" fill="currentColor" stroke="none"/>
+            </svg>
+          </span>
+          <span class="cat-body">
+            <strong>О себе</strong>
+            <small>Анонкабот · Modrinth</small>
+          </span>
+          <span class="cat-arrow">→</span>
+        </button>
+      </nav>
+
+      <footer class="foot">🐺 Логово FoFPZ · 2026</footer>
     </section>
 
-    <!-- ── 2. О себе ─────────────────────────────── -->
-    <section class="card reveal" style="--d: .12s">
-      <div class="card-head">
-        <span class="card-icon icon-about">👤</span>
+    <!-- ══════════ 1 · КАНАЛ ══════════ -->
+    <section class="view view-sub" id="view-channel">
+      <button class="back glass-circle" data-back aria-label="Назад">←</button>
+      <header class="sub-head">
+        <span class="sub-ico ico-1">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21.5 3.5 2.8 10.8c-.9.4-.9 1.7.1 2l4.6 1.5 1.8 5.4c.3.9 1.5 1.1 2 .4l2.5-3 4.7 3.5c.8.6 1.9.1 2.1-.9l3-15.4c.2-1-.8-1.8-1.7-1.4z"/>
+            <path d="M7.5 14.3 21 5.5l-9.3 9.6"/>
+          </svg>
+        </span>
         <div>
-          <h2>О себе</h2>
-          <p class="card-sub">Мои проекты и аккаунты</p>
+          <span class="sub-num">Категория 1</span>
+          <h2>Мой канал</h2>
         </div>
+      </header>
+
+      <div class="panel glass">
+        <p class="panel-text">
+          Главное логово в Telegram — новости, анонсы и всё важное
+          в одном месте. Жду тебя!
+        </p>
+        <a class="btn btn-primary" href="https://t.me/LogovoFoFPZ" target="_blank" rel="noopener">
+          Открыть канал
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M9 7h8v8"/></svg>
+        </a>
       </div>
-      <div class="links">
-        <a class="link-row" href="https://t.me/anonkafemboyyyybot" target="_blank" rel="noopener">
-          <span class="link-emoji">🤖</span>
-          <span class="link-text">
+    </section>
+
+    <!-- ══════════ 2 · РАБОТЫ ══════════ -->
+    <section class="view view-sub" id="view-works">
+      <button class="back glass-circle" data-back aria-label="Назад">←</button>
+      <header class="sub-head">
+        <span class="sub-ico ico-2">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M14.7 6.3a4.5 4.5 0 0 0-6 6L3 18l3 3 5.7-5.7a4.5 4.5 0 0 0 6-6L14.5 12 12 9.5l2.7-3.2z"/>
+            <path d="M15 15l5.5 5.5M18.5 12.5 21 15"/>
+          </svg>
+        </span>
+        <div>
+          <span class="sub-num">Категория 2</span>
+          <h2>Мои работы</h2>
+        </div>
+      </header>
+
+      <div class="stack">
+        <a class="item glass" href="https://disk.yandex.ru/d/CuDuvqwEsU5DtQ" target="_blank" rel="noopener">
+          <span class="item-ico item-ico--vpn">🔐</span>
+          <span class="item-body">
+            <strong>VPN</strong>
+            <small>Яндекс.Диск · скачать</small>
+          </span>
+          <span class="cat-arrow">→</span>
+        </a>
+        <a class="item glass" href="https://disk.yandex.ru/i/0CskEw24gHdWeQ" target="_blank" rel="noopener">
+          <span class="item-ico item-ico--plug">🧩</span>
+          <span class="item-body">
+            <strong>Плагин Extra / AyoGram</strong>
+            <small>Яндекс.Диск · скачать</small>
+          </span>
+          <span class="cat-arrow">→</span>
+        </a>
+      </div>
+    </section>
+
+    <!-- ══════════ 3 · О СЕБЕ ══════════ -->
+    <section class="view view-sub" id="view-about">
+      <button class="back glass-circle" data-back aria-label="Назад">←</button>
+      <header class="sub-head">
+        <span class="sub-ico ico-3">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="8.2" r="3.6"/>
+            <path d="M4.8 20c.6-3.7 3.6-6 7.2-6s6.6 2.3 7.2 6"/>
+            <path d="M18.5 3.5l.7 1.8 1.8.7-1.8.7-.7 1.8-.7-1.8-1.8-.7 1.8-.7z" fill="currentColor" stroke="none"/>
+          </svg>
+        </span>
+        <div>
+          <span class="sub-num">Категория 3</span>
+          <h2>О себе</h2>
+        </div>
+      </header>
+
+      <div class="stack">
+        <a class="item glass" href="https://t.me/anonkafemboyyyybot" target="_blank" rel="noopener">
+          <span class="item-ico item-ico--bot">🤖</span>
+          <span class="item-body">
             <strong>Анонкабот</strong>
             <small>@anonkafemboyyyybot</small>
           </span>
-          <svg class="link-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg>
+          <span class="cat-arrow">→</span>
         </a>
-        <a class="link-row" href="https://modrinth.com/user/celestials011?code=mra_nzwosqKwX6fOQjhJ5pPq6lhbd8P8UgzNhjWQKWMLSaN04H8b3mWfjch6nM0N" target="_blank" rel="noopener">
-          <span class="link-emoji">⛏</span>
-          <span class="link-text">
+        <a class="item glass" href="https://modrinth.com/user/celestials011?code=mra_nzwosqKwX6fOQjhJ5pPq6lhbd8P8UgzNhjWQKWMLSaN04H8b3mWfjch6nM0N" target="_blank" rel="noopener">
+          <span class="item-ico item-ico--mod">⛏</span>
+          <span class="item-body">
             <strong>Modrinth</strong>
-            <small>celestials011</small>
+            <small>celestials011 · профиль</small>
           </span>
-          <svg class="link-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg>
+          <span class="cat-arrow">→</span>
         </a>
       </div>
     </section>
 
-    <!-- ── 3. Мои работы ─────────────────────────── -->
-    <section class="card reveal" style="--d: .19s">
-      <div class="card-head">
-        <span class="card-icon icon-works">🛠</span>
-        <div>
-          <h2>Мои работы</h2>
-          <p class="card-sub">Проекты, которые я сделал</p>
-        </div>
-      </div>
-      <div class="links">
-        <a class="link-row" href="https://disk.yandex.ru/d/CuDuvqwEsU5DtQ" target="_blank" rel="noopener">
-          <span class="link-emoji">🔐</span>
-          <span class="link-text">
-            <strong>VPN</strong>
-            <small>Скачать с Яндекс.Диска</small>
-          </span>
-          <svg class="link-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg>
-        </a>
-        <a class="link-row" href="https://disk.yandex.ru/i/0CskEw24gHdWeQ" target="_blank" rel="noopener">
-          <span class="link-emoji">🧩</span>
-          <span class="link-text">
-            <strong>Плагин Extra / AyoGram</strong>
-            <small>Скачать с Яндекс.Диска</small>
-          </span>
-          <svg class="link-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg>
-        </a>
-      </div>
-    </section>
-
-    <footer class="footer reveal" style="--d: .26s">
-      <p>🐺 <strong>Логово FoFPZ</strong> · 2026</p>
-      <p class="footer-dim">Сделано с огоньком</p>
-    </footer>
   </main>
 
   <script src="js/app.js"></script>
