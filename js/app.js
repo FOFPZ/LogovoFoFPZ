@@ -19,8 +19,8 @@
     try {
       tg.ready();
       tg.expand();
-      if (typeof tg.setHeaderColor === "function") tg.setHeaderColor("#05070d");
-      if (typeof tg.setBackgroundColor === "function") tg.setBackgroundColor("#05070d");
+      if (typeof tg.setHeaderColor === "function") tg.setHeaderColor("#0d1017");
+      if (typeof tg.setBackgroundColor === "function") tg.setBackgroundColor("#0d1017");
       if (typeof tg.disableClosingConfirmation === "function") tg.disableClosingConfirmation();
 
       document.addEventListener("click", function (e) {
@@ -53,7 +53,7 @@
     }
     if (elFab) elFab.textContent = light ? "🌙" : "☀️";
     if (tg) {
-      var bg = light ? "#eef2f8" : "#05070d";
+      var bg = light ? "#f4f6fa" : "#0d1017";
       try {
         if (typeof tg.setHeaderColor === "function") tg.setHeaderColor(bg);
         if (typeof tg.setBackgroundColor === "function") tg.setBackgroundColor(bg);
