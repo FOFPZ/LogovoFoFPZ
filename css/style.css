@@ -242,3 +242,26 @@ body.in-view .home { display: none; }
   z-index: 50;
 }
 .event-toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+/* ── Тех. работы: строка закрыта и не нажимается ── */
+.row-maint {
+  cursor: not-allowed;
+  user-select: none;
+  pointer-events: none;
+}
+.row-maint > :not(.maint-label) { opacity: 0.12; filter: grayscale(1) blur(1px); }
+.row-maint .maint-label {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: #ef4444;
+  font-weight: 800;
+  font-size: 17px;
+  letter-spacing: 0.12em;
+  background: repeating-linear-gradient(-45deg, rgba(239, 68, 68, 0.16) 0 10px, rgba(239, 68, 68, 0.05) 10px 20px);
+  text-shadow: 0 0 8px var(--card), 0 0 2px var(--card);
+  border: 2px solid #ef4444;
+  border-radius: inherit;
+}
+.group .row-maint .maint-label { border-radius: 0; }

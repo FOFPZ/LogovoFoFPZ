@@ -11,7 +11,7 @@
 
   <link rel="preconnect" href="https://telegram.org" />
 
-  <link rel="stylesheet" href="css/style.css?v=11" />
+  <link rel="stylesheet" href="css/style.css?v=13" />
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🐺</text></svg>" />
 </head>
 <body>
@@ -48,11 +48,13 @@
           <span class="rt"><b>О себе</b><small>Анонкабот · Modrinth</small></span>
           <span class="chev">›</span>
         </button>
-        <button class="row" data-go="game">
+        <!-- игра закрыта на тех. работы -->
+        <div class="row row-maint" aria-disabled="true" title="Технические работы">
           <span class="ri ri-green">🏦</span>
           <span class="rt"><b>Сбербанк симулятор</b><small>Кликер · 10 бизнесов</small></span>
           <span class="chev">›</span>
-        </button>
+          <span class="maint-label">ТЕХ РАБОТЫ</span>
+        </div>
       </div>
 
       <div class="group">
