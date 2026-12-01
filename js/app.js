@@ -38,6 +38,38 @@
     }
   }
 
+  /* ════════ ТЕМЫ ════════ */
+  var THEME_KEY = "logovo_theme";
+  var elFab = document.getElementById("themeFab");
+
+  function isLight() {
+    return document.body.classList.contains("theme-light");
+  }
+
+  function applyTheme(light, persist) {
+    document.body.classList.toggle("theme-light", light);
+    if (persist !== false) {
+      try { localStorage.setItem(THEME_KEY, light ? "light" : "dark"); } catch (e) {}
+    }
+    if (elFab) elFab.textContent = light ? "🌙" : "☀️";
+    if (tg) {
+      var bg = light ? "#eef2f8" : "#05070d";
+      try {
+        if (typeof tg.setHeaderColor === "function") tg.setHeaderColor(bg);
+        if (typeof tg.setBackgroundColor === "function") tg.setBackgroundColor(bg);
+      } catch (e) {}
+    }
+  }
+
+  if (elFab) {
+    elFab.addEventListener("click", function () {
+      applyTheme(!isLight(), true);
+      haptic("impact");
+    });
+  }
+  // синхронизация иконки и цветов Telegram при загрузке
+  applyTheme(isLight(), false);
+
   /* ════════ СЛАЙДЫ ════════ */
   var track = document.getElementById("track");
   var dots = Array.prototype.slice.call(document.querySelectorAll(".dot"));

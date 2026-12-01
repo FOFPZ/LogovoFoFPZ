@@ -19,10 +19,24 @@
     <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Unbounded:wght@600;700;800&display=swap" rel="stylesheet" />
   </noscript>
 
-  <link rel="stylesheet" href="css/style.css?v=8" />
+  <link rel="stylesheet" href="css/style.css?v=9" />
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🐺</text></svg>" />
 </head>
 <body>
+
+  <!-- ранний выбор темы — без мигания -->
+  <script>
+    try {
+      var _t = localStorage.getItem("logovo_theme");
+      if (!_t && window.Telegram && Telegram.WebApp && Telegram.WebApp.colorScheme) {
+        _t = Telegram.WebApp.colorScheme;
+      }
+      if (_t === "light") document.body.classList.add("theme-light");
+    } catch (e) {}
+  </script>
+
+  <!-- переключатель темы -->
+  <button class="theme-fab" id="themeFab" aria-label="Сменить тему">☀️</button>
 
   <!-- ═══ ЖИДКИЙ ФОН ═══ -->
   <div class="liquid-bg" aria-hidden="true">
@@ -246,6 +260,6 @@
 
   </main>
 
-  <script src="js/app.js?v=9"></script>
+  <script src="js/app.js?v=10"></script>
 </body>
 </html>
