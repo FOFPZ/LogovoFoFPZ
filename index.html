@@ -11,7 +11,7 @@
 
   <link rel="preconnect" href="https://telegram.org" />
 
-  <link rel="stylesheet" href="css/style.css?v=16" />
+  <link rel="stylesheet" href="css/style.css?v=17" />
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🐺</text></svg>" />
 </head>
 <body>
@@ -53,6 +53,11 @@
           <span class="rt"><b>Банк симулятор 2.0</b><small>SbyrBank → FBank → ФТБ</small></span>
           <span class="chev">›</span>
         </button>
+        <button class="row" data-go="admin" id="adminRow" hidden>
+          <span class="ri ri-red">🛠</span>
+          <span class="rt"><b>Админ-панель</b><small>Только для тебя</small></span>
+          <span class="chev">›</span>
+        </button>
       </div>
 
       <div class="group">
@@ -92,6 +97,13 @@
           <span class="chev">›</span>
         </a>
       </div>
+    </section>
+
+    <!-- ══════════ АДМИН-ПАНЕЛЬ ══════════ -->
+    <section class="view" id="view-admin">
+      <button class="back" data-back>‹ Назад</button>
+      <h2 class="vt">Админ-панель</h2>
+      <div id="adminBody"></div>
     </section>
 
     <!-- ══════════ ИГРА 2.0 ══════════ -->
@@ -181,6 +193,6 @@
   </main>
 
   <script src="js/app.js?v=16"></script>
-  <script src="js/game.js?v=2"></script>
+  <script src="js/game.js?v=3"></script>
 </body>
 </html>

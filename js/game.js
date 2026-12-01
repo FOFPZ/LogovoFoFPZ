@@ -53,6 +53,9 @@
   var OFFLINE_MAX = 24 * 3600;   // оффлайн-доход: максимум 24 часа
   var STOCK_LIFE = 180;          // новая компания на бирже каждые 3 минуты
   var LOAN_EVERY = 10;           // платёж по кредиту каждые 10 сек
+  // СЕЗОН: поменяй строку — и у ВСЕХ игроков обнулятся деньги и прогресс
+  var SEASON = "s1-2026-12-01";
+  var ADMIN_ID = 8514037326;
 
   var BANKS = [
     { id: "sbyr",  name: "SbyrBank", logo: "S",   c1: "#21a038", c2: "#0d7a2b", fg: "#fff",    ink: "#21a038",
@@ -127,15 +130,22 @@
   /* ════════ СОСТОЯНИЕ ════════ */
   function fresh() {
     return {
-      v: 2, ts: now(), bal: 0, taps: 0, lv: {}, biz: {}, bank: 0,
+      v: 2, season: SEASON, ts: now(), bal: 0, taps: 0, lv: {}, biz: {}, bank: 0,
       skin: "classic", skins: ["classic"], rating: 500, loan: null, loansDone: 0,
       stk: { sh: 0, avg: 0 }, co: null, notifs: [], unread: 0
     };
   }
   var S = fresh();
 
+  var wasReset = false;   // у игрока был прогресс старого сезона — он обнулён
   function parse(raw) {
-    try { var d = JSON.parse(raw); return d && d.v === 2 ? d : null; } catch (e) { return null; }
+    if (!raw) return null;
+    try {
+      var d = JSON.parse(raw);
+      if (!d || d.v !== 2) return null;
+      if (d.season !== SEASON) { wasReset = true; return null; }
+      return d;
+    } catch (e) { return null; }
   }
   function merge(d) {
     var f = fresh();
@@ -148,14 +158,9 @@
     var d = null;
     try { d = parse(localStorage.getItem(SAVE_KEY)); } catch (e) {}
     if (d) return merge(d);
-    try {   // перенос прогресса из 1.0
-      var o = JSON.parse(localStorage.getItem(OLD_KEY) || "null");
-      if (o && typeof o.bal === "number") {
-        var f = fresh();
-        f.bal = o.bal; f.lv = o.lv || {}; f.biz = o.biz || {}; f.taps = o.taps || 0;
-        migrated = true;
-        return f;
-      }
+    // прогресс 1.0 больше не переносится — новый сезон для всех
+    try {
+      if (localStorage.getItem(OLD_KEY)) { wasReset = true; localStorage.removeItem(OLD_KEY); }
     } catch (e) {}
     return null;
   }
@@ -994,6 +999,7 @@
     }
     if (sec % 5 === 0) save();
     refresh();
+    if (adminOpen()) updAdmin();
   }, 1000);
 
   document.addEventListener("visibilitychange", function () {
@@ -1001,6 +1007,182 @@
     if (document.hidden) save(true);
   });
   window.addEventListener("pagehide", function () { save(true); });
+
+  /* ════════ АДМИН-ПАНЕЛЬ ════════ */
+  var tgUser = null;
+  try { tgUser = tg && tg.initDataUnsafe && tg.initDataUnsafe.user; } catch (e) {}
+  var isAdmin = !!(tgUser && Number(tgUser.id) === ADMIN_ID);
+
+  function adminOpen() {
+    var v = $("view-admin");
+    return !!(v && v.classList.contains("is-active"));
+  }
+  function aNum(v) {
+    v = String(v || "").replace(/\s+/g, "").replace(",", ".");
+    var n = Number(v);
+    return isFinite(n) && n >= 0 ? Math.floor(n) : null;
+  }
+  function buildAdmin() {
+    var body = $("adminBody");
+    if (!body) return;
+    if (!isAdmin) { body.innerHTML = '<p class="empty">Нет доступа</p>'; return; }
+    var name = [tgUser.first_name, tgUser.last_name].filter(Boolean).join(" ") +
+      (tgUser.username ? " (@" + tgUser.username + ")" : "");
+    body.innerHTML =
+      '<div class="card kvs">' +
+        '<div class="kv"><span>Telegram ID</span><b>' + tgUser.id + "</b></div>" +
+        '<div class="kv"><span>Имя</span><b>' + name.replace(/</g, "&lt;") + "</b></div>" +
+        '<div class="kv"><span>Статус</span><b class="up">Админ ✓</b></div>' +
+        '<div class="kv"><span>Сезон</span><b>' + SEASON + "</b></div>" +
+      "</div>" +
+
+      '<p class="sec">💰 Деньги</p>' +
+      '<div class="card">' +
+        '<div class="a-bal"><span>Баланс</span><b data-v="a-bal"></b></div>' +
+        '<div class="a-row"><input class="a-input" id="aAmount" type="text" inputmode="numeric" placeholder="Сумма, ₽">' +
+          '<button class="sbtn" data-a="add">Выдать</button>' +
+          '<button class="sbtn sell" data-a="set">Установить</button></div>' +
+        '<div class="st-btns">' +
+          '<button class="sbtn sell" data-a="plus" data-arg="1000000">+1 млн</button>' +
+          '<button class="sbtn sell" data-a="plus" data-arg="100000000">+100 млн</button>' +
+          '<button class="sbtn sell" data-a="plus" data-arg="1000000000">+1 млрд</button>' +
+          '<button class="sbtn sell" data-a="plus" data-arg="1000000000000">+1 трлн</button>' +
+        "</div>" +
+        '<button class="sbtn danger w100" data-a="zero">Обнулить баланс</button>' +
+      "</div>" +
+
+      '<p class="sec">🏦 Банк</p>' +
+      '<div class="a-banks">' + BANKS.map(function (b, i) {
+        return '<button class="a-bank" data-a="bank" data-arg="' + i + '" style="--bk:' + b.c1 + '">' +
+          '<span class="bk-logo' + (b.logo.length > 1 ? " is-long" : "") + '" style="background:linear-gradient(135deg,' + b.c1 + "," + b.c2 + ");color:" + b.fg + '">' + b.logo + "</span>" +
+          "<b>" + b.name + "</b></button>";
+      }).join("") + "</div>" +
+
+      '<p class="sec">⭐ Кредитный рейтинг · <b data-v="a-rt"></b></p>' +
+      '<div class="card"><input class="a-range" id="aRating" type="range" min="300" max="900" step="10"></div>' +
+
+      '<p class="sec">🛠 Инструменты</p>' +
+      '<div class="group">' +
+        aRow("skins", "🎨", "Открыть все скины", "Все 6 карт сразу") +
+        aRow("biz", "🌍", "Все бизнесы +1 уровень", "Открывает закрытые") +
+        aRow("upg", "💳", "Все апгрейды +5 уровней", "Тап и доход в секунду") +
+        aRow("loan", "🏦", "Закрыть кредит", "Списать долг без оплаты") +
+        aRow("stock", "📈", "Новая компания на бирже", "Не ждать 3 минуты") +
+        aRow("pump", "🚀", "Акции ▲ +50%", "Памп текущей компании") +
+        aRow("dump", "📉", "Акции ▼ −50%", "Обвал текущей компании") +
+        aRow("offline", "🌙", "Тест оффлайн-дохода", "Как будто тебя не было 3 часа") +
+        aRow("push", "🔔", "Тестовое уведомление", "Проверить push") +
+      "</div>" +
+
+      '<p class="sec">⚠️ Опасная зона</p>' +
+      '<button class="btn danger w100" data-a="wipe">Сбросить весь мой прогресс</button>' +
+      '<p class="biz-note">Панель меняет прогресс только на твоём аккаунте. ' +
+      "Обнуление для всех игроков делается сменой сезона в коде.</p>";
+
+    var r = $("aRating");
+    r.value = S.rating;
+    r.addEventListener("input", function () {
+      S.rating = clamp(+r.value, 300, 900);
+      updAdmin();
+    });
+    r.addEventListener("change", function () { save(true); haptic("impact"); });
+    updAdmin();
+  }
+  function aRow(a, ico, t, sub) {
+    return '<button class="row" data-a="' + a + '"><span class="ri ri-gray">' + ico + "</span>" +
+      '<span class="rt"><b>' + t + "</b><small>" + sub + '</small></span><span class="chev">›</span></button>';
+  }
+  function updAdmin() {
+    var body = $("adminBody");
+    if (!body || !isAdmin) return;
+    setV(body, "a-bal", fmt(S.bal) + " ₽");
+    var rt = setV(body, "a-rt", S.rating + " · " + ratingInfo(S.rating).t);
+    if (rt) rt.style.color = ratingInfo(S.rating).c;
+    body.querySelectorAll(".a-bank").forEach(function (b) {
+      b.classList.toggle("is-on", +b.dataset.arg === S.bank);
+    });
+  }
+  function aDone(text) {
+    haptic("success");
+    notify("info", "Админ: " + text, "");
+    save(true);
+    refresh(true);
+    updAdmin();
+  }
+  function adminAct(a, arg) {
+    if (!isAdmin || !ready) return;
+    var inp = $("aAmount");
+    if (a === "add" || a === "set") {
+      var n = aNum(inp && inp.value);
+      if (n === null) { haptic("warning"); if (inp) inp.focus(); return; }
+      if (a === "add") { S.bal += n; aDone("выдано +" + fmt(n) + " ₽"); }
+      else { S.bal = n; aDone("баланс = " + fmt(n) + " ₽"); }
+      inp.value = "";
+    } else if (a === "plus") {
+      S.bal += +arg; aDone("выдано +" + short(+arg) + " ₽");
+    } else if (a === "zero") {
+      S.bal = 0; aDone("баланс обнулён");
+    } else if (a === "bank") {
+      S.bank = clamp(+arg, 0, BANKS.length - 1);
+      applyBank(); aDone("банк → " + bank().name);
+    } else if (a === "skins") {
+      S.skins = SKINS.map(function (x) { return x.id; }); aDone("открыты все скины");
+    } else if (a === "biz") {
+      BUSINESSES.forEach(function (b) { S.biz[b.id] = bizLvl(b.id) + 1; }); aDone("все бизнесы +1 ур.");
+    } else if (a === "upg") {
+      UPGRADES.forEach(function (u) { S.lv[u.id] = lvl(u.id) + 5; }); aDone("все апгрейды +5 ур.");
+    } else if (a === "loan") {
+      if (!S.loan) { haptic("warning"); return; }
+      S.loan = null; aDone("кредит закрыт");
+    } else if (a === "stock") {
+      rotateCompany(); aDone("новая компания на бирже");
+    } else if (a === "pump" || a === "dump") {
+      var c = S.co;
+      c.price = Math.max(0.5, Math.round(c.price * (a === "pump" ? 1.5 : 0.5) * 100) / 100);
+      c.hist.push(c.price); if (c.hist.length > 60) c.hist.shift();
+      aDone(c.name + (a === "pump" ? " ▲ +50%" : " ▼ −50%"));
+    } else if (a === "offline") {
+      var secs = 3 * 3600, ps = perSec();
+      pendingOffline = { secs: secs, gain: Math.max(1, Math.floor(ps * secs)), capped: false };
+      showView("game");
+      showOffline();
+    } else if (a === "push") {
+      showView("game");
+      setTimeout(function () {
+        haptic("success");
+        notify("in", "Тестовое пополнение +1 000 ₽", "Это проверка уведомлений (деньги не начислены)");
+      }, 150);
+    } else if (a === "wipe") {
+      askConfirm("Сбросить ВЕСЬ свой прогресс? Деньги, банк, скины, бизнесы — всё обнулится.", function (ok) {
+        if (!ok) return;
+        S = fresh();
+        S.co = newCompany();
+        applyBank();
+        aDone("прогресс сброшен");
+      });
+    }
+  }
+  // открыть экран игры из админки
+  function showView(id) {
+    var btn = document.querySelector('[data-go="' + id + '"]');
+    if (btn) btn.click();
+  }
+
+  if (isAdmin) {
+    var aRowEl = $("adminRow");
+    if (aRowEl) aRowEl.hidden = false;
+  }
+  document.addEventListener("click", function (e) {
+    if (e.target.closest && e.target.closest('[data-go="admin"]')) setTimeout(buildAdmin, 0);
+  });
+  var adminBody = $("adminBody");
+  if (adminBody) {
+    adminBody.addEventListener("click", function (e) {
+      var b = e.target.closest("[data-a]");
+      if (!b || b.disabled) return;
+      adminAct(b.dataset.a, b.dataset.arg);
+    });
+  }
 
   /* ════════ СТАРТ ════════ */
   function start(local, cl) {
@@ -1023,8 +1205,9 @@
     if (secs >= 60 && ps * secs >= 1) {
       pendingOffline = { secs: secs, gain: Math.floor(ps * secs), capped: away > OFFLINE_MAX };
     }
-    if (migrated) {
-      notify("info", "Обновление 2.0 🎉", "Прогресс из 1.0 перенесён. Добро пожаловать в SbyrBank!");
+    if (wasReset && !local && !cl) {
+      S.notifs = [];
+      notify("warn", "Новый сезон: прогресс обнулён", "Деньги, бизнесы, акции и кредиты сброшены у всех игроков. Удачи с нуля!");
     }
     lastTick = now();
     applyBank();
