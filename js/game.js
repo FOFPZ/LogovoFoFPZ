@@ -836,6 +836,8 @@
     document.querySelectorAll(".gpanel").forEach(function (p) {
       p.hidden = p.id !== "p-" + t;
     });
+    var sc = $("gScroll");
+    if (sc) sc.scrollTop = 0;
     refresh(true);
   }
 

@@ -125,34 +125,6 @@ body.in-view .home { display: none; }
 }
 .btn:active { opacity: 0.85; }
 
-/* ── Таймер до открытия игры: строка не нажимается ── */
-.row-maint {
-  cursor: not-allowed;
-  user-select: none;
-  pointer-events: none;
-}
-.row-maint > :not(.maint-label) { opacity: 0.12; filter: grayscale(1) blur(1px); }
-.row-maint .maint-label {
-  position: absolute;
-  inset: 0;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 1px;
-  color: #22c55e;
-  background: repeating-linear-gradient(-45deg, rgba(34, 197, 94, 0.14) 0 10px, rgba(34, 197, 94, 0.04) 10px 20px);
-  border: 2px solid #22c55e;
-  text-shadow: 0 0 8px var(--card), 0 0 2px var(--card);
-}
-.maint-label small { font-size: 11px; font-weight: 800; letter-spacing: 0.14em; }
-.maint-label b { font-size: 22px; font-weight: 900; letter-spacing: 0.06em; font-variant-numeric: tabular-nums; }
-.row-open { animation: openPulse 1.2s ease-out 2; }
-@keyframes openPulse {
-  0% { box-shadow: inset 0 0 0 2px #22c55e; }
-  100% { box-shadow: inset 0 0 0 2px transparent; }
-}
-
 /* ═══════════════════════════════════════════════
    БАНК СИМУЛЯТОР 2.0
    ═══════════════════════════════════════════════ */
@@ -537,3 +509,105 @@ body.in-view .home { display: none; }
   font-variant-numeric: tabular-nums;
 }
 .modal-note { font-size: 12.5px; color: var(--hint); margin-bottom: 16px; }
+
+/* ═══════════════════════════════════════════════
+   ЭКРАН ИГРЫ: шапка закреплена, списки крутятся
+   ═══════════════════════════════════════════════ */
+#view-game.is-active {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  max-width: 520px;
+  margin: 0 auto;
+  background: var(--bg);
+}
+.g-head {
+  flex: none;
+  padding: calc(env(safe-area-inset-top, 0px) + 10px) 16px 0;
+}
+.g-top {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+.g-back {
+  width: 38px; height: 38px; flex: none;
+  border-radius: 50%;
+  background: var(--card);
+  color: var(--accent);
+  font-size: 26px; line-height: 1;
+  display: grid; place-items: center;
+  padding-bottom: 3px;
+}
+.g-top .g-bank { flex: 1; min-width: 0; margin: 0; gap: 10px; }
+.g-top .g-logo { width: 38px; height: 38px; border-radius: 11px; font-size: 18px; }
+.g-top .g-logo.is-long { font-size: 11px; }
+.g-top .g-bank b { font-size: 17px; }
+.g-top .g-bank small { font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: block; }
+.bell { width: 38px; height: 38px; flex: none; }
+
+.g-head .bank { text-align: center; margin-bottom: 8px; }
+.g-head .bank-balance { font-size: 30px; margin: 0; line-height: 1.15; }
+.g-head .bank-meta { margin-top: 6px; }
+
+.g-head .tapzone { padding: 2px 0 10px; }
+.g-head .tap-card { width: min(250px, 66vw); border-radius: 16px; }
+.g-head .tc-bank { top: 12px; left: 15px; font-size: 15px; }
+.g-head .tc-skin { top: 15px; right: 15px; font-size: 10px; }
+.g-head .tc-chip { top: 44px; left: 15px; width: 34px; height: 25px; border-radius: 6px; }
+.g-head .tc-num { left: 15px; bottom: 14px; font-size: 13px; }
+.g-head .tc-rub { right: 14px; bottom: 6px; font-size: 46px; }
+.g-head .tc-wolf { font-size: 50px; }
+
+/* вкладки: все 6 в одну строку, без горизонтальной прокрутки */
+.g-head .game-tabs {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 4px;
+  margin: 0;
+  padding: 4px;
+  overflow: visible;
+  background: var(--card);
+  border-radius: 14px;
+}
+.g-head .gtab {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+  padding: 6px 2px;
+  border-radius: 10px;
+  background: none;
+  font-size: 10.5px;
+  font-weight: 600;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.g-head .gtab i { font-style: normal; font-size: 18px; line-height: 1.2; }
+.g-head .gtab.is-active { background: var(--bank); color: var(--bankfg); }
+
+/* прокручиваемая область */
+.g-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  padding: 12px 16px calc(24px + env(safe-area-inset-bottom, 0px));
+  /* мягкое затухание сверху, чтобы было видно, что список уходит под шапку */
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 12px);
+          mask-image: linear-gradient(to bottom, transparent 0, #000 12px);
+}
+.g-scroll::-webkit-scrollbar { width: 4px; }
+.g-scroll::-webkit-scrollbar-thumb { background: var(--line); border-radius: 2px; }
+
+/* на очень низких экранах карта ещё меньше */
+@media (max-height: 640px) {
+  .g-head .tap-card { width: min(200px, 56vw); }
+  .g-head .bank-meta { display: none; }
+  .g-head .bank-balance { font-size: 26px; }
+}

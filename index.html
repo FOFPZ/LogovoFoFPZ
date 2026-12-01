@@ -11,7 +11,7 @@
 
   <link rel="preconnect" href="https://telegram.org" />
 
-  <link rel="stylesheet" href="css/style.css?v=15" />
+  <link rel="stylesheet" href="css/style.css?v=16" />
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🐺</text></svg>" />
 </head>
 <body>
@@ -48,13 +48,11 @@
           <span class="rt"><b>О себе</b><small>Анонкабот · Modrinth</small></span>
           <span class="chev">›</span>
         </button>
-        <!-- игра закрыта на тех. работы -->
-        <div class="row row-maint" id="gameRow" aria-disabled="true" title="Открытие в 19:30 МСК">
+        <button class="row" data-go="game">
           <span class="ri ri-green">🏦</span>
           <span class="rt"><b>Банк симулятор 2.0</b><small>SbyrBank → FBank → ФТБ</small></span>
           <span class="chev">›</span>
-          <span class="maint-label"><small>ОТКРЫТИЕ В 19:30 МСК · ЧЕРЕЗ</small><b id="openTimer">--:--:--</b></span>
-        </div>
+        </button>
       </div>
 
       <div class="group">
@@ -98,54 +96,58 @@
 
     <!-- ══════════ ИГРА 2.0 ══════════ -->
     <section class="view" id="view-game">
-      <div class="g-top">
-        <button class="back" data-back>‹ Назад</button>
-        <button class="bell" id="bellBtn" aria-label="Уведомления">🔔<span class="bell-n" id="bellN" hidden>0</span></button>
-      </div>
+      <!-- закреплённая часть -->
+      <div class="g-head">
+        <div class="g-top">
+          <button class="g-back" data-back aria-label="Назад">‹</button>
+          <div class="g-bank">
+            <span class="g-logo" id="gLogo">S</span>
+            <div><b id="gBankName">SbyrBank</b><small id="gBankSub">Банк 1 из 3</small></div>
+          </div>
+          <button class="bell" id="bellBtn" aria-label="Уведомления">🔔<span class="bell-n" id="bellN" hidden>0</span></button>
+        </div>
 
-      <div class="g-bank">
-        <span class="g-logo" id="gLogo">S</span>
-        <div><b id="gBankName">SbyrBank</b><small id="gBankSub">Банк 1 из 3</small></div>
-      </div>
+        <div class="bank">
+          <div class="bank-balance"><span id="balance">0</span> ₽</div>
+          <span class="bank-rate" id="rate">+1 ₽ за тап</span>
+          <div class="bank-meta">
+            <span class="pill" id="ratingPill">⭐ Рейтинг 500</span>
+            <span class="pill" id="skinPill">💳 Классика</span>
+            <span class="pill pill-loan" id="loanPill" hidden></span>
+          </div>
+        </div>
 
-      <div class="card bank">
-        <span class="bank-label">Баланс</span>
-        <div class="bank-balance"><span id="balance">0</span> ₽</div>
-        <span class="bank-rate" id="rate">+1 ₽ за тап</span>
-        <div class="bank-meta">
-          <span class="pill" id="ratingPill">⭐ Рейтинг 500</span>
-          <span class="pill" id="skinPill">💳 Классика</span>
-          <span class="pill pill-loan" id="loanPill" hidden></span>
+        <div class="tapzone">
+          <button class="tap-card" id="tapBtn" aria-label="Заработать">
+            <span class="tc-bank" id="tcBank">SbyrBank</span>
+            <span class="tc-skin" id="tcSkin">Классика</span>
+            <span class="tc-chip"></span>
+            <span class="tc-wolf" id="tcWolf" hidden>🐺</span>
+            <span class="tc-num">•••• 2026</span>
+            <span class="tc-rub">₽</span>
+          </button>
+          <div class="floaters" id="floaters" aria-hidden="true"></div>
+        </div>
+
+        <div class="game-tabs" id="gameTabs">
+          <button class="gtab is-active" data-gtab="upg"><i>💳</i>Апгрейды</button>
+          <button class="gtab" data-gtab="biz"><i>🌍</i>Бизнесы</button>
+          <button class="gtab" data-gtab="stock"><i>📈</i>Биржа</button>
+          <button class="gtab" data-gtab="loan"><i>🏦</i>Кредиты</button>
+          <button class="gtab" data-gtab="skin"><i>🎨</i>Скины</button>
+          <button class="gtab" data-gtab="bank"><i>👑</i>Банки</button>
         </div>
       </div>
 
-      <div class="tapzone">
-        <button class="tap-card" id="tapBtn" aria-label="Заработать">
-          <span class="tc-bank" id="tcBank">SbyrBank</span>
-          <span class="tc-skin" id="tcSkin">Классика</span>
-          <span class="tc-chip"></span>
-          <span class="tc-wolf" id="tcWolf" hidden>🐺</span>
-          <span class="tc-num">•••• 2026</span>
-          <span class="tc-rub">₽</span>
-        </button>
-        <div class="floaters" id="floaters" aria-hidden="true"></div>
+      <!-- прокручиваемая часть -->
+      <div class="g-scroll" id="gScroll">
+        <div class="gpanel" id="p-upg"></div>
+        <div class="gpanel" id="p-biz" hidden></div>
+        <div class="gpanel" id="p-stock" hidden></div>
+        <div class="gpanel" id="p-loan" hidden></div>
+        <div class="gpanel" id="p-skin" hidden></div>
+        <div class="gpanel" id="p-bank" hidden></div>
       </div>
-
-      <div class="game-tabs" id="gameTabs">
-        <button class="gtab is-active" data-gtab="upg">💳 Апгрейды</button>
-        <button class="gtab" data-gtab="biz">🌍 Бизнесы</button>
-        <button class="gtab" data-gtab="stock">📈 Биржа</button>
-        <button class="gtab" data-gtab="loan">🏦 Кредиты</button>
-        <button class="gtab" data-gtab="skin">🎨 Скины</button>
-        <button class="gtab" data-gtab="bank">👑 Банки</button>
-      </div>
-
-      <div class="gpanel" id="p-upg"></div>
-      <div class="gpanel" id="p-biz" hidden></div>
-      <div class="gpanel" id="p-stock" hidden></div>
-      <div class="gpanel" id="p-loan" hidden></div>
-      <div class="gpanel" id="p-skin" hidden></div>
-      <div class="gpanel" id="p-bank" hidden></div>
     </section>
 
     <!-- push-уведомления банка -->
@@ -178,7 +180,7 @@
     </div>
   </main>
 
-  <script src="js/app.js?v=15"></script>
-  <script src="js/game.js?v=1"></script>
+  <script src="js/app.js?v=16"></script>
+  <script src="js/game.js?v=2"></script>
 </body>
 </html>
