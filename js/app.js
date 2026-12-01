@@ -410,8 +410,9 @@
   render();
   scheduleEvent();
 
-  // сохранять при уходе со страницы
+  // сохранять при уходе со страницы + замирать анимации в фоне
   document.addEventListener("visibilitychange", function () {
+    document.body.classList.toggle("is-hidden", document.hidden);
     if (document.hidden) save();
   });
   window.addEventListener("pagehide", save);
