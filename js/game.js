@@ -16,7 +16,10 @@
     } catch (e) {}
   }
   function $(id) { return document.getElementById(id); }
-  function now() { return Date.now(); }
+  // время сервера: защита от перевода часов на телефоне
+  var timeOffset = 0;
+  function now() { return Date.now() + timeOffset; }
+  function mono() { return (window.performance && performance.now) ? performance.now() : Date.now(); }
   function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
   function rnd(a, b) { return a + Math.random() * (b - a); }
   function pick(a) { return a[Math.floor(Math.random() * a.length)]; }
@@ -54,8 +57,73 @@
   var STOCK_LIFE = 180;          // новая компания на бирже каждые 3 минуты
   var LOAN_EVERY = 10;           // платёж по кредиту каждые 10 сек
   // СЕЗОН: поменяй строку — и у ВСЕХ игроков обнулятся деньги и прогресс
-  var SEASON = "s1-2026-12-01";
+  var SEASON = "s2-2026-12-01";
   var ADMIN_ID = 8514037326;
+
+  /* ════════ ЗАЩИТА ════════ */
+  var BOT_ID = "9174505819";
+  // публичный ключ Telegram (Ed25519, production) для проверки подписи initData
+  var TG_PUBKEY = "e7bf03a2fa4602af4580703d88dda5bb59f32ed8b02a56c187fe7d34caed242d";
+  var AUTH_MAX_AGE = 24 * 3600;      // initData старше суток не принимаем
+  var MAX_TAPS_PER_SEC = 20;         // больше — автокликер
+  var SALT = "lgv\u2116fofpz\u00b72026\u00a7bank";
+
+  // 64-битный хеш (cyrb53 ×2) — подпись сохранения
+  function hash(str) {
+    function c53(s, seed) {
+      var h1 = 0xdeadbeef ^ seed, h2 = 0x41c6ce57 ^ seed;
+      for (var i = 0; i < s.length; i++) {
+        var ch = s.charCodeAt(i);
+        h1 = Math.imul(h1 ^ ch, 2654435761);
+        h2 = Math.imul(h2 ^ ch, 1597334677);
+      }
+      h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+      h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+      return (h2 >>> 0).toString(16).padStart(8, "0") + (h1 >>> 0).toString(16).padStart(8, "0");
+    }
+    return c53(str, 7) + c53(str, 1337);
+  }
+  var unsafeUid = "anon";
+  try {
+    var _u = tg && tg.initDataUnsafe && tg.initDataUnsafe.user;
+    if (_u && _u.id) unsafeUid = String(_u.id);
+  } catch (e) {}
+  function sign(json) { return hash(SALT + "|" + unsafeUid + "|" + json + "|" + SEASON); }
+  function pack(obj) { var j = JSON.stringify(obj); return sign(j) + "|" + j; }
+  var tampered = false;  // сохранение изменено вручную
+  function unpack(raw) {
+    if (!raw) return null;
+    if (raw.charAt(0) === "{") { wasReset = true; return null; }  // старый формат без подписи
+    var i = raw.indexOf("|");
+    if (i < 0) { tampered = true; return null; }
+    var sig = raw.slice(0, i), j = raw.slice(i + 1);
+    if (sig !== sign(j)) {
+      // подпись другого сезона/аккаунта — это не взлом, просто сброс
+      try { var d0 = JSON.parse(j); if (d0 && d0.season !== SEASON) { wasReset = true; return null; } } catch (e) {}
+      tampered = true; return null;
+    }
+    try { return JSON.parse(j); } catch (e) { tampered = true; return null; }
+  }
+  // проверка значений: ничего невозможного в сохранении
+  function sane(d) {
+    function num(v, lo, hi) { return typeof v === "number" && isFinite(v) && v >= lo && v <= hi; }
+    function levels(o, ids, hi) {
+      if (!o || typeof o !== "object") return false;
+      for (var k in o) { if (ids.indexOf(k) < 0 || !num(o[k], 0, hi) || o[k] % 1) return false; }
+      return true;
+    }
+    if (!num(d.bal, 0, 1e18) || !num(d.taps, 0, 1e12)) return false;
+    if (!num(d.bank, 0, 2) || d.bank % 1) return false;
+    if (!num(d.rating, 300, 900)) return false;
+    if (!levels(d.lv, UPGRADES.map(function (u) { return u.id; }), 10000)) return false;
+    if (!levels(d.biz, BUSINESSES.map(function (b) { return b.id; }), 10000)) return false;
+    var skinIds = SKINS.map(function (x) { return x.id; });
+    if (!Array.isArray(d.skins) || d.skins.some(function (x) { return skinIds.indexOf(x) < 0; })) return false;
+    if (skinIds.indexOf(d.skin) < 0 || d.skins.indexOf(d.skin) < 0) return false;
+    if (d.stk && (!num(d.stk.sh, 0, 1e15) || !num(d.stk.avg, 0, 1e18))) return false;
+    if (d.loan && (!num(d.loan.due, 0, 1e20) || !num(d.loan.left, 0, 100) || !num(d.loan.pay, 0, 1e20))) return false;
+    return true;
+  }
 
   var BANKS = [
     { id: "sbyr",  name: "SbyrBank", logo: "S",   c1: "#21a038", c2: "#0d7a2b", fg: "#fff",    ink: "#21a038",
@@ -139,13 +207,12 @@
 
   var wasReset = false;   // у игрока был прогресс старого сезона — он обнулён
   function parse(raw) {
-    if (!raw) return null;
-    try {
-      var d = JSON.parse(raw);
-      if (!d || d.v !== 2) return null;
-      if (d.season !== SEASON) { wasReset = true; return null; }
-      return d;
-    } catch (e) { return null; }
+    var d = unpack(raw);
+    if (!d) return null;
+    if (d.v !== 2) return null;
+    if (d.season !== SEASON) { wasReset = true; return null; }
+    if (!sane(d)) { tampered = true; return null; }
+    return d;
   }
   function merge(d) {
     var f = fresh();
@@ -189,10 +256,10 @@
     var c = {};
     for (var k in S) if (k !== "notifs") c[k] = S[k];
     c.notifs = [];
-    var s = JSON.stringify(c);
+    var s = pack(c);
     if (s.length > 4000 && c.co) {
       c.co = Object.assign({}, c.co, { hist: c.co.hist.slice(-8) });
-      s = JSON.stringify(c);
+      s = pack(c);
     }
     return s;
   }
@@ -200,7 +267,7 @@
   function save(force) {
     if (!ready) return;
     S.ts = now();
-    try { localStorage.setItem(SAVE_KEY, JSON.stringify(S)); } catch (e) {}
+    try { localStorage.setItem(SAVE_KEY, pack(S)); } catch (e) {}
     if (cloud && (force || now() - lastCloud > 15000)) {
       lastCloud = now();
       try { cloud.setItem(SAVE_KEY, compact(), function () {}); } catch (e) {}
@@ -912,8 +979,21 @@
     elFloat.appendChild(f);
     setTimeout(function () { f.remove(); }, 900);
   }
-  elTap.addEventListener("click", function () {
+  var tapLog = [], tapBlockUntil = 0;
+  elTap.addEventListener("click", function (e) {
     if (!ready) return;
+    if (!e.isTrusted) return;                 // клики из скриптов/консоли не считаются
+    var t = mono();
+    if (t < tapBlockUntil) return;
+    tapLog.push(t);
+    while (tapLog.length && t - tapLog[0] > 1000) tapLog.shift();
+    if (tapLog.length > MAX_TAPS_PER_SEC) {   // нечеловеческая скорость
+      tapBlockUntil = t + 5000;
+      tapLog = [];
+      haptic("error");
+      notify("warn", "🛡 Слишком быстро!", "Похоже на автокликер — тапы на паузе 5 секунд");
+      return;
+    }
     var g = tapPower();
     S.bal += g; S.taps++;
     floater("+" + short(g) + " ₽");
@@ -972,11 +1052,12 @@
   });
 
   /* ════════ ЦИКЛ ════════ */
-  var ready = false, sec = 0, lastTick = now(), pendingIn = 0, nextEvent = 25;
+  var ready = false, sec = 0, lastTick = mono(), pendingIn = 0, nextEvent = 25;
 
   setInterval(function () {
     if (!ready) return;
-    var t = now(), dt = Math.min((t - lastTick) / 1000, OFFLINE_MAX);
+    // монотонные часы: перевод времени на телефоне не даёт денег
+    var t = mono(), dt = clamp((t - lastTick) / 1000, 0, OFFLINE_MAX);
     lastTick = t;
     var ps = perSec();
     if (dt > 60) {             // приложение было свёрнуто
@@ -1009,9 +1090,61 @@
   window.addEventListener("pagehide", function () { save(true); });
 
   /* ════════ АДМИН-ПАНЕЛЬ ════════ */
+  // Админ определяется ТОЛЬКО по проверенной подписи Telegram (Ed25519).
+  // Подделать ID в ссылке/консоли не выйдет: без подписи Telegram доступа нет.
   var tgUser = null;
-  try { tgUser = tg && tg.initDataUnsafe && tg.initDataUnsafe.user; } catch (e) {}
-  var isAdmin = !!(tgUser && Number(tgUser.id) === ADMIN_ID);
+  var isAdmin = false;
+
+  function hexBytes(h) {
+    var a = new Uint8Array(h.length / 2);
+    for (var i = 0; i < a.length; i++) a[i] = parseInt(h.substr(i * 2, 2), 16);
+    return a;
+  }
+  function b64uBytes(str) {
+    str = str.replace(/-/g, "+").replace(/_/g, "/");
+    while (str.length % 4) str += "=";
+    var bin = atob(str), a = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) a[i] = bin.charCodeAt(i);
+    return a;
+  }
+  function loadNacl() {
+    return new Promise(function (ok, fail) {
+      if (window.nacl) return ok(window.nacl);
+      var sc = document.createElement("script");
+      sc.src = "js/vendor/nacl.min.js";
+      sc.onload = function () { window.nacl ? ok(window.nacl) : fail(); };
+      sc.onerror = fail;
+      document.head.appendChild(sc);
+    });
+  }
+  function ed25519Verify(pub, msg, sig) {
+    var subtle = window.crypto && window.crypto.subtle;
+    function viaNacl() {
+      return loadNacl().then(function (n) { return n.sign.detached.verify(msg, sig, pub); });
+    }
+    if (!subtle) return viaNacl();
+    return subtle.importKey("raw", pub, { name: "Ed25519" }, false, ["verify"])
+      .then(function (k) { return subtle.verify({ name: "Ed25519" }, k, sig, msg); })
+      .catch(viaNacl);   // браузер не умеет Ed25519 — проверяем библиотекой
+  }
+  function verifyTelegram() {
+    try {
+      var raw = tg && tg.initData;
+      if (!raw) return Promise.resolve(null);
+      var params = new URLSearchParams(raw), m = {}, dup = false;
+      params.forEach(function (v, k) { if (Object.prototype.hasOwnProperty.call(m, k)) dup = true; m[k] = v; });
+      if (dup || !m.signature || !m.user || !m.auth_date) return Promise.resolve(null);
+      var age = now() / 1000 - Number(m.auth_date);
+      if (!(age > -300 && age < AUTH_MAX_AGE)) return Promise.resolve(null);   // устаревшие данные
+      var keys = Object.keys(m).filter(function (k) { return k !== "hash" && k !== "signature"; }).sort();
+      var dcs = BOT_ID + ":WebAppData\n" + keys.map(function (k) { return k + "=" + m[k]; }).join("\n");
+      var msg = new TextEncoder().encode(dcs);
+      return ed25519Verify(hexBytes(TG_PUBKEY), msg, b64uBytes(m.signature)).then(function (ok) {
+        if (!ok) return null;
+        try { return JSON.parse(m.user); } catch (e) { return null; }
+      }).catch(function () { return null; });
+    } catch (e) { return Promise.resolve(null); }
+  }
 
   function adminOpen() {
     var v = $("view-admin");
@@ -1168,9 +1301,15 @@
     if (btn) btn.click();
   }
 
-  if (isAdmin) {
-    var aRowEl = $("adminRow");
-    if (aRowEl) aRowEl.hidden = false;
+  function checkAdmin() {
+    verifyTelegram().then(function (u) {
+      if (u && Number(u.id) === ADMIN_ID) {
+        tgUser = u;
+        isAdmin = true;
+        var aRowEl = $("adminRow");
+        if (aRowEl) aRowEl.hidden = false;
+      }
+    });
   }
   document.addEventListener("click", function (e) {
     if (e.target.closest && e.target.closest('[data-go="admin"]')) setTimeout(buildAdmin, 0);
@@ -1195,6 +1334,9 @@
     S = d || fresh();
     if (!S.co) S.co = newCompany();
 
+    // часы перевели назад после накрутки — оффлайн-доход не начисляем
+    if ((S.ts || 0) > now() + 60000) S.ts = now();
+    if (S.co && S.co.born > now() + 60000) S.co.born = now() - STOCK_LIFE * 1000;
     var away = Math.max(0, (now() - (S.ts || now())) / 1000);
     var ps = perSec();
     ready = true;
@@ -1205,17 +1347,40 @@
     if (secs >= 60 && ps * secs >= 1) {
       pendingOffline = { secs: secs, gain: Math.floor(ps * secs), capped: away > OFFLINE_MAX };
     }
-    if (wasReset && !local && !cl) {
+    if (tampered && !local && !cl) {
+      S.notifs = [];
+      notify("warn", "🛡 Защита: сохранение изменено", "Найдены ручные изменения сохранения — прогресс сброшен");
+    } else if (wasReset && !local && !cl) {
       S.notifs = [];
       notify("warn", "Новый сезон: прогресс обнулён", "Деньги, бизнесы, акции и кредиты сброшены у всех игроков. Удачи с нуля!");
     }
-    lastTick = now();
+    lastTick = mono();
     applyBank();
     updateBell();
     setTab("upg");
     save(true);
   }
 
+  function syncTime(cb) {
+    var done = false;
+    function fin() { if (!done) { done = true; cb(); } }
+    setTimeout(fin, 2500);
+    try {
+      var t0 = Date.now();
+      fetch(location.pathname + "?time=" + t0, { method: "HEAD", cache: "no-store" }).then(function (r) {
+        var h = r.headers.get("Date");
+        if (h) {
+          var srv = Date.parse(h), local = (t0 + Date.now()) / 2;
+          if (isFinite(srv) && Math.abs(srv - local) > 60000) timeOffset = srv - local;
+        }
+        fin();
+      }).catch(fin);
+    } catch (e) { fin(); }
+  }
+
   var localData = loadLocal();
-  loadCloud(function (cl) { start(localData, cl); });
+  var waiting = 2, cloudData = null;
+  function go() { if (--waiting === 0) { start(localData, cloudData); checkAdmin(); } }
+  syncTime(go);
+  loadCloud(function (cl) { cloudData = cl; go(); });
 })();
