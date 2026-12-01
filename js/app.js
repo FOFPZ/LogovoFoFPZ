@@ -1,4 +1,4 @@
-/* Логово FoFPZ · dark liquid glass — слайды, навигация, «Сбербанк симулятор» */
+/* Логово FoFPZ · простое меню, темы, «Сбербанк симулятор» */
 (function () {
   "use strict";
 
@@ -19,8 +19,6 @@
     try {
       tg.ready();
       tg.expand();
-      if (typeof tg.setHeaderColor === "function") tg.setHeaderColor("#0d1017");
-      if (typeof tg.setBackgroundColor === "function") tg.setBackgroundColor("#0d1017");
       if (typeof tg.disableClosingConfirmation === "function") tg.disableClosingConfirmation();
 
       document.addEventListener("click", function (e) {
@@ -38,9 +36,11 @@
     }
   }
 
-  /* ════════ ТЕМЫ ════════ */
+  /* ════════ ТЕМА ════════ */
   var THEME_KEY = "logovo_theme";
-  var elFab = document.getElementById("themeFab");
+  var elThemeRow = document.getElementById("themeRow");
+  var elThemeVal = document.getElementById("themeVal");
+  var elThemeIco = document.getElementById("themeIco");
 
   function isLight() {
     return document.body.classList.contains("theme-light");
@@ -48,12 +48,15 @@
 
   function applyTheme(light, persist) {
     document.body.classList.toggle("theme-light", light);
-    if (persist !== false) {
+    if (persist) {
       try { localStorage.setItem(THEME_KEY, light ? "light" : "dark"); } catch (e) {}
     }
-    if (elFab) elFab.textContent = light ? "🌙" : "☀️";
+    if (elThemeVal) elThemeVal.textContent = light ? "Светлая" : "Тёмная";
+    if (elThemeIco) elThemeIco.textContent = light ? "☀️" : "🌙";
+    var bg = light ? "#f1f2f5" : "#0f1115";
+    var meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) meta.setAttribute("content", bg);
     if (tg) {
-      var bg = light ? "#f4f6fa" : "#0d1017";
       try {
         if (typeof tg.setHeaderColor === "function") tg.setHeaderColor(bg);
         if (typeof tg.setBackgroundColor === "function") tg.setBackgroundColor(bg);
@@ -61,67 +64,40 @@
     }
   }
 
-  if (elFab) {
-    elFab.addEventListener("click", function () {
+  if (elThemeRow) {
+    elThemeRow.addEventListener("click", function () {
       applyTheme(!isLight(), true);
       haptic("impact");
     });
   }
-  // синхронизация иконки и цветов Telegram при загрузке
   applyTheme(isLight(), false);
 
-  /* ════════ СЛАЙДЫ ════════ */
-  var track = document.getElementById("track");
-  var dots = Array.prototype.slice.call(document.querySelectorAll(".dot"));
-  var currentSlide = 1;
-
-  function goSlide(n) {
-    n = n === 2 ? 2 : 1;
-    currentSlide = n;
-    if (track) track.classList.toggle("at-2", n === 2);
-    dots.forEach(function (d) {
-      d.classList.toggle("is-active", +d.getAttribute("data-slide") === n);
-    });
-    haptic("impact");
-  }
-
-  document.querySelectorAll("[data-slide]").forEach(function (el) {
-    el.addEventListener("click", function () {
-      goSlide(+el.getAttribute("data-slide"));
-    });
-  });
-
-  // свайп влево/вправо по сцене
-  (function () {
-    var stage = document.getElementById("stage");
-    if (!stage) return;
-    var x0 = null, y0 = null;
-    stage.addEventListener("touchstart", function (e) {
-      x0 = e.touches[0].clientX;
-      y0 = e.touches[0].clientY;
-    }, { passive: true });
-    stage.addEventListener("touchend", function (e) {
-      if (x0 === null) return;
-      var dx = e.changedTouches[0].clientX - x0;
-      var dy = e.changedTouches[0].clientY - y0;
-      if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.4) {
-        goSlide(dx < 0 ? 2 : 1);
-      }
-      x0 = y0 = null;
-    }, { passive: true });
-  })();
-
-  /* ════════ ПОДЭКРАНЫ ════════ */
+  /* ════════ ЭКРАНЫ ════════ */
   var views = document.querySelectorAll(".view");
+  var backBtn = tg && tg.BackButton;
 
   function showView(id) {
     var target = document.getElementById("view-" + id);
     if (!target) return;
     views.forEach(function (v) { v.classList.remove("is-active"); });
-    void target.offsetWidth;
     target.classList.add("is-active");
+    document.body.classList.add("in-view");
     window.scrollTo(0, 0);
+    if (backBtn) try { backBtn.show(); } catch (e) {}
     haptic("impact");
+  }
+
+  function goHome() {
+    views.forEach(function (v) { v.classList.remove("is-active"); });
+    document.body.classList.remove("in-view");
+    window.scrollTo(0, 0);
+    if (backBtn) try { backBtn.hide(); } catch (e) {}
+    haptic("impact");
+  }
+
+  function gameOpen() {
+    var g = document.getElementById("view-game");
+    return !!(g && g.classList.contains("is-active"));
   }
 
   document.querySelectorAll("[data-go]").forEach(function (btn) {
@@ -130,11 +106,9 @@
     });
   });
   document.querySelectorAll("[data-back]").forEach(function (btn) {
-    btn.addEventListener("click", function () {
-      views.forEach(function (v) { v.classList.remove("is-active"); });
-      haptic("impact");
-    });
+    btn.addEventListener("click", goHome);
   });
+  if (backBtn) try { backBtn.onClick(goHome); } catch (e) {}
 
   /* ═══════════════════════════════════════════════
      ИГРА · Сбербанк симулятор
@@ -248,7 +222,7 @@
     elUpg.innerHTML = "";
     UPGRADES.forEach(function (u) {
       var btn = document.createElement("button");
-      btn.className = "upg glass";
+      btn.className = "upg";
       btn.dataset.id = u.id;
       btn.innerHTML =
         '<span class="upg-ico">' + u.ico + "</span>" +
@@ -291,7 +265,7 @@
     elBiz.innerHTML = "";
     BUSINESSES.forEach(function (b) {
       var btn = document.createElement("button");
-      btn.className = "upg glass biz";
+      btn.className = "upg biz";
       btn.dataset.id = b.id;
       btn.innerHTML =
         '<span class="upg-ico">' + b.ico + "</span>" +
@@ -335,7 +309,7 @@
         lv > 0 ? "ур. " + lv : "не открыт";
     });
     if (elBizNote) {
-      elBizNote.hidden = false;
+      elBizNote.hidden = !!(elBiz && elBiz.hidden);
       elBizNote.textContent =
         "Открыто бизнесов: " + openedCount + " из " + BUSINESSES.length +
         " · доход с бизнесов: +" + fmt(bizIncome()) + " ₽/сек";
@@ -426,7 +400,7 @@
       // только если открыт слайд игры — иначе тихо начисляем позже
       var ev = EVENTS[Math.floor(Math.random() * EVENTS.length)];
       ev.apply(state);
-      if (track && track.classList.contains("at-2")) {
+      if (gameOpen()) {
         toast(ev.txt, ev.warn);
         haptic(ev.warn ? "warning" : "success");
       }
