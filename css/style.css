@@ -927,3 +927,5 @@ body.theme-yellow .tag { background: rgba(211, 143, 0, 0.14); }
   box-shadow: 0 6px 20px rgba(240, 93, 14, 0.25);
 }
 .avatar img { display: block; width: 100%; height: 100%; object-fit: cover; }
+
+#gamesBlock[hidden] { display: none; }

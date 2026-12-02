@@ -106,6 +106,10 @@
   function showView(id) {
     var target = document.getElementById("view-" + id);
     if (!target) return;
+    // игры (и админка) — только для админа: пока блок скрыт, не открываем
+    var gb = document.getElementById("gamesBlock");
+    if ((id === "game" || id === "million") && gb && gb.hidden) return;
+    if (id === "admin" && document.getElementById("adminRow").hidden) return;
     views.forEach(function (v) { v.classList.remove("is-active"); });
     target.classList.add("is-active");
     document.body.classList.add("in-view");

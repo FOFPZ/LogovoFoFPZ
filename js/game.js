@@ -1380,6 +1380,8 @@
         isAdmin = true;
         var aRowEl = $("adminRow");
         if (aRowEl) aRowEl.hidden = false;
+        var gb = $("gamesBlock");
+        if (gb) gb.hidden = false;
       }
       adminDone(isAdmin);
     }, function () { adminDone(false); });

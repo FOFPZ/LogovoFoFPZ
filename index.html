@@ -14,7 +14,7 @@
 
   <link rel="preconnect" href="https://telegram.org" />
 
-  <link rel="stylesheet" href="css/style.css?v=22" />
+  <link rel="stylesheet" href="css/style.css?v=23" />
   <link rel="icon" href="img/avatar-64.png" type="image/png" />
   <link rel="apple-touch-icon" href="img/avatar.jpg" />
 </head>
@@ -46,19 +46,22 @@
         </button>
       </div>
 
-      <p class="sec">Игры</p>
-      <div class="group">
-        <button class="row" data-go="game">
-          <span class="ri ri-green"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10 12 4l9 6"/><path d="M5.5 10v7.5M10 10v7.5M14 10v7.5M18.5 10v7.5"/><path d="M3 21h18"/></svg></span>
-          <span class="rt"><b>Банк симулятор 2.0</b><small>SbyrBank → FBank → ФТБ</small></span>
-          <span class="chev"></span>
-        </button>
-        <button class="row" data-go="million">
-          <span class="ri ri-gold"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12l4 6-10 12L2 9z"/><path d="M2 9h20"/><path d="m12 21-4-12 4-6 4 6z"/></svg></span>
-          <span class="rt"><b>Симулятор Миллионера</b><small id="mRowSub">Выход 4 декабря в 21:00 МСК</small></span>
-          <span class="tag" id="mRowTag">Скоро</span>
-          <span class="chev"></span>
-        </button>
+      <!-- игры: видны только админу (подпись Telegram проверяется в game.js) -->
+      <div id="gamesBlock" hidden>
+        <p class="sec">Игры</p>
+        <div class="group">
+          <button class="row" data-go="game">
+            <span class="ri ri-green"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10 12 4l9 6"/><path d="M5.5 10v7.5M10 10v7.5M14 10v7.5M18.5 10v7.5"/><path d="M3 21h18"/></svg></span>
+            <span class="rt"><b>Банк симулятор 2.0</b><small>SbyrBank → FBank → ФТБ</small></span>
+            <span class="chev"></span>
+          </button>
+          <button class="row" data-go="million">
+            <span class="ri ri-gold"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12l4 6-10 12L2 9z"/><path d="M2 9h20"/><path d="m12 21-4-12 4-6 4 6z"/></svg></span>
+            <span class="rt"><b>Симулятор Миллионера</b><small id="mRowSub">Выход 4 декабря в 21:00 МСК</small></span>
+            <span class="tag" id="mRowTag">Скоро</span>
+            <span class="chev"></span>
+          </button>
+        </div>
       </div>
 
       <p class="sec">Настройки</p>
@@ -287,8 +290,8 @@
     </div>
   </main>
 
-  <script src="js/app.js?v=18"></script>
-  <script src="js/game.js?v=8"></script>
+  <script src="js/app.js?v=19"></script>
+  <script src="js/game.js?v=9"></script>
   <script src="js/million.js?v=4"></script>
 </body>
 </html>
