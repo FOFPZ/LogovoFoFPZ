@@ -1301,6 +1301,7 @@
     if (btn) btn.click();
   }
 
+  var adminDone, adminP = new Promise(function (r) { adminDone = r; });
   function checkAdmin() {
     verifyTelegram().then(function (u) {
       if (u && Number(u.id) === ADMIN_ID) {
@@ -1309,7 +1310,8 @@
         var aRowEl = $("adminRow");
         if (aRowEl) aRowEl.hidden = false;
       }
-    });
+      adminDone(isAdmin);
+    }, function () { adminDone(false); });
   }
   document.addEventListener("click", function (e) {
     if (e.target.closest && e.target.closest('[data-go="admin"]')) setTimeout(buildAdmin, 0);
@@ -1378,9 +1380,22 @@
     } catch (e) { fin(); }
   }
 
+  /* общее ядро для других игр: время сервера, подпись, проверенный админ.
+     Объект заморожен и не перезаписывается из консоли. */
+  var timeDone, timeP = new Promise(function (r) { timeDone = r; });
+  try {
+    Object.defineProperty(window, "LogovoCore", {
+      value: Object.freeze({
+        now: now, mono: mono, hash: hash, uid: unsafeUid, cloud: cloud, haptic: haptic,
+        admin: adminP, timeReady: timeP
+      }),
+      writable: false, configurable: false, enumerable: false
+    });
+  } catch (e) {}
+
   var localData = loadLocal();
   var waiting = 2, cloudData = null;
   function go() { if (--waiting === 0) { start(localData, cloudData); checkAdmin(); } }
-  syncTime(go);
+  syncTime(function () { timeDone(); go(); });
   loadCloud(function (cl) { cloudData = cl; go(); });
 })();

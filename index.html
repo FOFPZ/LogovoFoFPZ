@@ -3,18 +3,18 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="theme-color" content="#0f1115" />
+  <meta name="theme-color" content="#0e0f11" />
   <!-- защита: на страницу нельзя подсунуть чужие скрипты -->
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://telegram.org; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; font-src 'self'; frame-src 'self' tg:; object-src 'none'; base-uri 'self'; form-action 'none'" />
   <meta name="referrer" content="no-referrer" />
   <title>Логово FoFPZ</title>
-  <meta name="description" content="Mini App канала Логово FoFPZ — канал, работы, автор и игра «Сбербанк симулятор»." />
+  <meta name="description" content="Mini App канала Логово FoFPZ — канал, работы, автор и игры «Банк симулятор» и «Симулятор Миллионера»." />
 
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
 
   <link rel="preconnect" href="https://telegram.org" />
 
-  <link rel="stylesheet" href="css/style.css?v=17" />
+  <link rel="stylesheet" href="css/style.css?v=18" />
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🐺</text></svg>" />
 </head>
 <body>
@@ -29,37 +29,48 @@
       <header class="top">
         <div class="avatar">🐺</div>
         <h1>Логово FoFPZ</h1>
-        <p>Выбери раздел</p>
+        <p>Mini App канала</p>
       </header>
 
       <div class="group">
         <button class="row" data-go="channel">
           <span class="ri ri-orange"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.5 3.5 2.8 10.8c-.9.4-.9 1.7.1 2l4.6 1.5 1.8 5.4c.3.9 1.5 1.1 2 .4l2.5-3 4.7 3.5c.8.6 1.9.1 2.1-.9l3-15.4c.2-1-.8-1.8-1.7-1.4z"/></svg></span>
           <span class="rt"><b>Мой канал</b><small>Новости и анонсы</small></span>
-          <span class="chev">›</span>
+          <span class="chev"></span>
         </button>
         <button class="row" data-go="about">
-          <span class="ri ri-violet">👤</span>
+          <span class="ri ri-violet"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.2 3.6-6.5 8-6.5s8 2.3 8 6.5"/></svg></span>
           <span class="rt"><b>О себе</b><small>Анонкабот · Modrinth</small></span>
-          <span class="chev">›</span>
-        </button>
-        <button class="row" data-go="game">
-          <span class="ri ri-green">🏦</span>
-          <span class="rt"><b>Банк симулятор 2.0</b><small>SbyrBank → FBank → ФТБ</small></span>
-          <span class="chev">›</span>
-        </button>
-        <button class="row" data-go="admin" id="adminRow" hidden>
-          <span class="ri ri-red">🛠</span>
-          <span class="rt"><b>Админ-панель</b><small>Только для тебя</small></span>
-          <span class="chev">›</span>
+          <span class="chev"></span>
         </button>
       </div>
 
+      <p class="sec">Игры</p>
+      <div class="group">
+        <button class="row" data-go="game">
+          <span class="ri ri-green"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10 12 4l9 6"/><path d="M5.5 10v7.5M10 10v7.5M14 10v7.5M18.5 10v7.5"/><path d="M3 21h18"/></svg></span>
+          <span class="rt"><b>Банк симулятор 2.0</b><small>SbyrBank → FBank → ФТБ</small></span>
+          <span class="chev"></span>
+        </button>
+        <button class="row" data-go="million">
+          <span class="ri ri-gold"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12l4 6-10 12L2 9z"/><path d="M2 9h20"/><path d="m12 21-4-12 4-6 4 6z"/></svg></span>
+          <span class="rt"><b>Симулятор Миллионера</b><small id="mRowSub">Выход 4 декабря в 21:00 МСК</small></span>
+          <span class="tag" id="mRowTag">Скоро</span>
+          <span class="chev"></span>
+        </button>
+      </div>
+
+      <p class="sec">Настройки</p>
       <div class="group">
         <button class="row" id="themeRow">
-          <span class="ri ri-gray" id="themeIco">🌙</span>
+          <span class="ri ri-gray" id="themeIco"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.5 13.2A8.5 8.5 0 1 1 10.8 3.5a6.6 6.6 0 0 0 9.7 9.7z"/></svg></span>
           <span class="rt"><b>Тема</b></span>
           <span class="rv" id="themeVal">Тёмная</span>
+        </button>
+        <button class="row" data-go="admin" id="adminRow" hidden>
+          <span class="ri ri-red"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 4.5 6v6c0 4.8 3.2 7.9 7.5 9 4.3-1.1 7.5-4.2 7.5-9V6z"/><path d="m9 12 2 2 4-4"/></svg></span>
+          <span class="rt"><b>Админ-панель</b><small>Только для тебя</small></span>
+          <span class="chev"></span>
         </button>
       </div>
 
@@ -68,7 +79,7 @@
 
     <!-- ══════════ КАНАЛ ══════════ -->
     <section class="view" id="view-channel">
-      <button class="back" data-back>‹ Назад</button>
+      <button class="back" data-back><i></i>Назад</button>
       <h2 class="vt">Мой канал</h2>
       <div class="card">
         <p>Главное логово в Telegram — новости, анонсы и всё важное в одном месте. Жду тебя!</p>
@@ -78,25 +89,25 @@
 
     <!-- ══════════ О СЕБЕ ══════════ -->
     <section class="view" id="view-about">
-      <button class="back" data-back>‹ Назад</button>
+      <button class="back" data-back><i></i>Назад</button>
       <h2 class="vt">О себе</h2>
       <div class="group">
         <a class="row" href="https://t.me/anonkafemboyyyybot" target="_blank" rel="noopener">
-          <span class="ri ri-blue">🤖</span>
+          <span class="ri ri-blue"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="8" width="16" height="12" rx="3.5"/><path d="M12 4v4"/><circle cx="12" cy="3.5" r="1"/><path d="M9 13v1M15 13v1"/></svg></span>
           <span class="rt"><b>Анонкабот</b><small>@anonkafemboyyyybot</small></span>
-          <span class="chev">›</span>
+          <span class="chev"></span>
         </a>
         <a class="row" href="https://modrinth.com/user/celestials011?code=mra_nzwosqKwX6fOQjhJ5pPq6lhbd8P8UgzNhjWQKWMLSaN04H8b3mWfjch6nM0N" target="_blank" rel="noopener">
-          <span class="ri ri-green">⛏</span>
+          <span class="ri ri-green"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.5 3.5 7v10l8.5 4.5 8.5-4.5V7z"/><path d="m3.5 7 8.5 4.5L20.5 7M12 11.5v10"/></svg></span>
           <span class="rt"><b>Modrinth</b><small>celestials011</small></span>
-          <span class="chev">›</span>
+          <span class="chev"></span>
         </a>
       </div>
     </section>
 
     <!-- ══════════ АДМИН-ПАНЕЛЬ ══════════ -->
     <section class="view" id="view-admin">
-      <button class="back" data-back>‹ Назад</button>
+      <button class="back" data-back><i></i>Назад</button>
       <h2 class="vt">Админ-панель</h2>
       <div id="adminBody"></div>
     </section>
@@ -157,6 +168,78 @@
       </div>
     </section>
 
+    <!-- ══════════ СИМУЛЯТОР МИЛЛИОНЕРА ══════════ -->
+    <section class="view" id="view-million">
+      <!-- до выхода: таймер -->
+      <div class="m-lock" id="mLock">
+        <button class="back" data-back><i></i>Назад</button>
+        <div class="m-lock-in">
+          <div class="m-badge">💎</div>
+          <h2>Симулятор Миллионера</h2>
+          <p class="m-date">Выход 4 декабря в 21:00 МСК</p>
+          <div class="m-cd">
+            <div><b id="mcdD">0</b><small>дней</small></div>
+            <div><b id="mcdH">00</b><small>часов</small></div>
+            <div><b id="mcdM">00</b><small>минут</small></div>
+            <div><b id="mcdS">00</b><small>секунд</small></div>
+          </div>
+          <p class="sec">Что тебя ждёт</p>
+          <div class="group">
+            <div class="row"><span class="ri ri-blue">💼</span><span class="rt"><b>Карьера</b><small>11 профессий — от промоутера до олигарха</small></span></div>
+            <div class="row"><span class="ri ri-green">🏪</span><span class="rt"><b>Бизнесы</b><small>От лимонадной лавки до космической компании</small></span></div>
+            <div class="row"><span class="ri ri-orange">🛥</span><span class="rt"><b>Имущество</b><small>Машины, квартиры, яхта и свой остров</small></span></div>
+            <div class="row"><span class="ri ri-gold">🏆</span><span class="rt"><b>Статусы</b><small>Бедняк → Миллионер → Миллиардер</small></span></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- игра -->
+      <div class="m-game" id="mGame" hidden>
+        <div class="g-head">
+          <div class="g-top">
+            <button class="g-back" data-back aria-label="Назад">‹</button>
+            <div class="g-bank">
+              <span class="g-logo m-logo">💎</span>
+              <div><b>Симулятор Миллионера</b><small id="mRank">🥲 Бедняк</small></div>
+            </div>
+            <span class="tag" id="mEarly" hidden>Ранний доступ</span>
+          </div>
+
+          <div class="bank">
+            <div class="bank-balance"><span id="mBal">0</span> ₽</div>
+            <span class="bank-rate" id="mRate">+1 ₽ за смену</span>
+            <div class="bank-meta">
+              <span class="pill" id="mJobPill">🪧 Промоутер</span>
+              <span class="pill" id="mWorthPill">📈 Состояние 0 ₽</span>
+            </div>
+          </div>
+
+          <div class="tapzone">
+            <button class="m-work" id="mWork" aria-label="Работать">
+              <span class="mw-ico" id="mwIco">🪧</span>
+              <span class="mw-t"><b>Работать</b><small id="mwJob">Промоутер · +1 ₽</small></span>
+              <span class="mw-go">›</span>
+            </button>
+            <div class="floaters" id="mFloat" aria-hidden="true"></div>
+          </div>
+
+          <div class="game-tabs m-tabs">
+            <button class="mtab is-active" data-mtab="job"><i>💼</i>Работа</button>
+            <button class="mtab" data-mtab="biz"><i>🏪</i>Бизнес</button>
+            <button class="mtab" data-mtab="items"><i>🛍</i>Имущество</button>
+            <button class="mtab" data-mtab="rank"><i>🏆</i>Статус</button>
+          </div>
+        </div>
+
+        <div class="g-scroll" id="mScroll">
+          <div class="mpanel" id="mp-job"></div>
+          <div class="mpanel" id="mp-biz" hidden></div>
+          <div class="mpanel" id="mp-items" hidden></div>
+          <div class="mpanel" id="mp-rank" hidden></div>
+        </div>
+      </div>
+    </section>
+
     <!-- push-уведомления банка -->
     <div class="pushes" id="pushes" aria-live="polite"></div>
 
@@ -187,7 +270,8 @@
     </div>
   </main>
 
-  <script src="js/app.js?v=16"></script>
-  <script src="js/game.js?v=4"></script>
+  <script src="js/app.js?v=17"></script>
+  <script src="js/game.js?v=5"></script>
+  <script src="js/million.js?v=1"></script>
 </body>
 </html>

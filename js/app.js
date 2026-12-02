@@ -44,6 +44,10 @@
   var elThemeVal = document.getElementById("themeVal");
   var elThemeIco = document.getElementById("themeIco");
 
+  var SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">';
+  var MOON = SVG + '<path d="M20.5 13.2A8.5 8.5 0 1 1 10.8 3.5a6.6 6.6 0 0 0 9.7 9.7z"/></svg>';
+  var SUN = SVG + '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>';
+
   function isLight() {
     return document.body.classList.contains("theme-light");
   }
@@ -54,8 +58,8 @@
       try { localStorage.setItem(THEME_KEY, light ? "light" : "dark"); } catch (e) {}
     }
     if (elThemeVal) elThemeVal.textContent = light ? "Светлая" : "Тёмная";
-    if (elThemeIco) elThemeIco.textContent = light ? "☀️" : "🌙";
-    var bg = light ? "#f1f2f5" : "#0f1115";
+    if (elThemeIco) elThemeIco.innerHTML = light ? SUN : MOON;
+    var bg = light ? "#f2f2f7" : "#0e0f11";
     var meta = document.querySelector('meta[name="theme-color"]');
     if (meta) meta.setAttribute("content", bg);
     if (tg) {
