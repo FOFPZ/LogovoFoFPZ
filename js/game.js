@@ -143,6 +143,14 @@
     { id: "logovo",   name: "Логово",     price: 5e7,   bonus: 3,    bg: "linear-gradient(135deg,#ffb163 0%,#f97316 50%,#7c2d12 100%)", fg: "#ffffff", wolf: true }
   ];
 
+  /* фото вместо эмодзи: файл img/b/<id>.jpg (если фото ещё нет — эмодзи) */
+  var PHOTOS = "";
+  var HAS = {};
+  PHOTOS.split(" ").forEach(function (k) { if (k) HAS[k] = 1; });
+  function pic(key, emoji) {
+    return HAS[key] ? '<img src="img/b/' + key + '.jpg" alt="" decoding="async">' : emoji;
+  }
+
   var UPGRADES = [
     { id: "cashback", ico: "💳", name: "Кэшбэк-карта", desc: "+1 ₽ за тап",   type: "tap", base: 15,   val: 1 },
     { id: "vklad",    ico: "📈", name: "Вклад",        desc: "+1 ₽/сек",      type: "sec", base: 60,   val: 1 },
@@ -642,7 +650,7 @@
     build: function (el) {
       el.innerHTML = '<div class="upgrades">' + UPGRADES.map(function (u) {
         return '<button class="upg" data-act="upg" data-arg="' + u.id + '">' +
-          '<span class="upg-ico">' + u.ico + '</span><span class="upg-body"><strong>' + u.name +
+          '<span class="upg-ico">' + pic(u.id, u.ico) + '</span><span class="upg-body"><strong>' + u.name +
           "</strong><small>" + u.desc + (u.type === "sec" && bank().mult > 1 ? " ×" + bank().mult : "") +
           '</small></span><span class="upg-buy"><span class="upg-cost"></span><span class="upg-lvl"></span></span></button>';
       }).join("") + "</div>";
@@ -665,7 +673,7 @@
     build: function (el) {
       el.innerHTML = '<div class="upgrades">' + BUSINESSES.map(function (b) {
         return '<button class="upg biz" data-act="biz" data-arg="' + b.id + '">' +
-          '<span class="upg-ico">' + b.ico + '</span><span class="upg-body"><strong>' + b.name +
+          '<span class="upg-ico">' + pic(b.id, b.ico) + '</span><span class="upg-body"><strong>' + b.name +
           "</strong><small>📍 " + b.loc + " · +" + short(b.val * bank().mult) + ' ₽/сек</small></span>' +
           '<span class="upg-buy"><span class="upg-cost"></span><span class="upg-lvl"></span></span></button>';
       }).join("") + '</div><p class="biz-note" data-v="note"></p>';

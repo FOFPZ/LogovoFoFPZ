@@ -41,17 +41,17 @@
 
   // карьера: идёт по порядку, каждая работа платит за смену (тап)
   var JOBS = [
-    { ico: "🪧", name: "Промоутер",            pay: 1,      cost: 0 },
-    { ico: "🛵", name: "Курьер",               pay: 3,      cost: 150 },
-    { ico: "🍽", name: "Официант",             pay: 8,      cost: 900 },
-    { ico: "🛍", name: "Продавец",             pay: 20,     cost: 4500 },
-    { ico: "🚕", name: "Таксист",              pay: 55,     cost: 18000,     need: "lada" },
-    { ico: "💼", name: "Менеджер",             pay: 150,    cost: 70000 },
-    { ico: "💻", name: "Программист",          pay: 450,    cost: 280000,    need: "laptop" },
-    { ico: "🧑‍💼", name: "Директор",            pay: 1400,   cost: 1300000,   need: "suit" },
-    { ico: "🏢", name: "Генеральный директор", pay: 5000,   cost: 7000000,   need: "bmw" },
-    { ico: "📊", name: "Инвестор",             pay: 20000,  cost: 45000000,  need: "penthouse" },
-    { ico: "🛢", name: "Олигарх",              pay: 100000, cost: 350000000, need: "yacht" }
+    { id: "promo", ico: "🪧", name: "Промоутер",            pay: 1,      cost: 0 },
+    { id: "courier", ico: "🛵", name: "Курьер",               pay: 3,      cost: 150 },
+    { id: "waiter", ico: "🍽", name: "Официант",             pay: 8,      cost: 900 },
+    { id: "seller", ico: "🛍", name: "Продавец",             pay: 20,     cost: 4500 },
+    { id: "taxi", ico: "🚕", name: "Таксист",              pay: 55,     cost: 18000,     need: "lada" },
+    { id: "manager", ico: "💼", name: "Менеджер",             pay: 150,    cost: 70000 },
+    { id: "dev", ico: "💻", name: "Программист",          pay: 450,    cost: 280000,    need: "laptop" },
+    { id: "director", ico: "🧑‍💼", name: "Директор",            pay: 1400,   cost: 1300000,   need: "suit" },
+    { id: "ceo", ico: "🏢", name: "Генеральный директор", pay: 5000,   cost: 7000000,   need: "bmw" },
+    { id: "investor", ico: "📊", name: "Инвестор",             pay: 20000,  cost: 45000000,  need: "penthouse" },
+    { id: "oligarch", ico: "🛢", name: "Олигарх",              pay: 100000, cost: 350000000, need: "yacht" }
   ];
 
   // бизнесы: доход в секунду, открываются по порядку
@@ -94,6 +94,13 @@
     { id: "rolex",     cat: "style", ico: "⌚", name: "Часы Rolex",            cost: 6000000,     bonus: 5 },
     { id: "yacht",     cat: "style", ico: "🛥", name: "Яхта",                  cost: 150000000,   bonus: 15 }
   ];
+  /* фото вместо эмодзи: файл img/m/<ключ>.jpg (если фото ещё нет — эмодзи) */
+  var PHOTOS = "lada phone laptop bike bmw lambo heli jet room flat";
+  var HAS = {};
+  PHOTOS.split(" ").forEach(function (k) { HAS[k] = 1; });
+  function pic(key, emoji) {
+    return HAS[key] ? '<img src="img/m/' + key + '.jpg" alt="" decoding="async">' : emoji;
+  }
   function item(id) { for (var i = 0; i < ITEMS.length; i++) if (ITEMS[i].id === id) return ITEMS[i]; return null; }
 
   // статусы — по состоянию (деньги + имущество + вложения в бизнес)
@@ -317,12 +324,13 @@
           '<div class="card m-cur"><span class="m-cur-ico" data-f="ico"></span>' +
           '<span class="m-cur-t"><small>Сейчас работаешь</small><b data-f="name"></b><em data-f="pay"></em></span></div>' +
           '<p class="sec">Карьера</p>' +
-          '<div class="upgrades">' + JOBS.map(function (j, i) { return row('data-m="job" data-i="' + i + '"', j.ico, j.name); }).join("") + "</div>" +
+          '<div class="upgrades">' + JOBS.map(function (j, i) { return row('data-m="job" data-i="' + i + '"', pic("job_" + j.id, j.ico), j.name); }).join("") + "</div>" +
           '<p class="biz-note">Новая работа — дороже обучение, но больше платят за смену. ' +
           "Для некоторых профессий нужна вещь из «Имущества».</p>";
       },
       update: function (el) {
-        set(el, "ico", job().ico);
+        var ci = el.querySelector('[data-f="ico"]');
+        if (ci.dataset.j !== String(S.job)) { ci.dataset.j = S.job; ci.innerHTML = pic("job_" + job().id, job().ico); }
         set(el, "name", job().name);
         set(el, "pay", "+" + rate(tapPay()) + " ₽ за смену");
         el.querySelectorAll('[data-m="job"]').forEach(function (b) {
@@ -339,7 +347,7 @@
     },
     biz: {
       build: function (el) {
-        el.innerHTML = '<div class="upgrades">' + BIZ.map(function (b, i) { return row('data-m="biz" data-i="' + i + '"', b.ico, b.name); }).join("") + "</div>" +
+        el.innerHTML = '<div class="upgrades">' + BIZ.map(function (b, i) { return row('data-m="biz" data-i="' + i + '"', pic("biz_" + b.id, b.ico), b.name); }).join("") + "</div>" +
           '<p class="biz-note">Бизнесы приносят деньги каждую секунду — даже когда ты не в игре (до 24 часов). ' +
           "Каждый новый открывается после покупки предыдущего.</p>";
       },
@@ -361,7 +369,7 @@
         el.innerHTML = CATS.map(function (c) {
           return '<p class="sec">' + c.name + '</p><div class="upgrades">' +
             ITEMS.filter(function (it) { return it.cat === c.id; }).map(function (it) {
-              return row('data-m="item" data-id="' + it.id + '"', it.ico, it.name);
+              return row('data-m="item" data-id="' + it.id + '"', pic(it.id, it.ico), it.name);
             }).join("") + "</div>";
         }).join("") +
         '<p class="biz-note">Каждая покупка навсегда увеличивает весь доход — и за смены, и от бизнесов.</p>';
@@ -446,7 +454,8 @@
     $("mRank").textContent = r.ico + " " + r.name;
     $("mJobPill").textContent = job().ico + " " + job().name;
     $("mWorthPill").textContent = "📈 Состояние " + short(worth()) + " ₽";
-    $("mwIco").textContent = job().ico;
+    var wi = $("mwIco");
+    if (wi.dataset.j !== String(S.job)) { wi.dataset.j = S.job; wi.innerHTML = pic("job_" + job().id, job().ico); }
     $("mwJob").textContent = job().name + " · +" + rate(tapPay()) + " ₽";
   }
 
