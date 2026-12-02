@@ -1163,10 +1163,25 @@
     var n = Number(v);
     return isFinite(n) && n >= 0 ? Math.floor(n) : null;
   }
+  /* админка: сначала выбор игры, потом её инструменты */
+  var adminPage = "home";
+  var A_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">';
+  function aBack(title) {
+    return '<button class="back a-back" data-a="page" data-arg="home"><i></i>Все игры</button>' +
+      '<h3 class="a-title">' + title + "</h3>";
+  }
   function buildAdmin() {
     var body = $("adminBody");
     if (!body) return;
     if (!isAdmin) { body.innerHTML = '<p class="empty">Нет доступа</p>'; return; }
+    if (adminPage === "bank") return buildBankAdmin(body);
+    if (adminPage === "million") {
+      body.innerHTML = aBack("Симулятор Миллионера") + '<div id="aMillion"></div>';
+      var M = window.LogovoMillionAdmin;
+      if (M) M.render($("aMillion"));
+      else $("aMillion").innerHTML = '<p class="empty">Игра не загрузилась</p>';
+      return;
+    }
     var name = [tgUser.first_name, tgUser.last_name].filter(Boolean).join(" ") +
       (tgUser.username ? " (@" + tgUser.username + ")" : "");
     body.innerHTML =
@@ -1174,6 +1189,21 @@
         '<div class="kv"><span>Telegram ID</span><b>' + tgUser.id + "</b></div>" +
         '<div class="kv"><span>Имя</span><b>' + name.replace(/</g, "&lt;") + "</b></div>" +
         '<div class="kv"><span>Статус</span><b class="up">Админ ✓</b></div>' +
+      "</div>" +
+      '<p class="sec">Выбери игру</p>' +
+      '<div class="group">' +
+        '<button class="row" data-a="page" data-arg="bank"><span class="ri ri-green">' + A_SVG +
+          '<path d="M3 10 12 4l9 6"/><path d="M5.5 10v7.5M10 10v7.5M14 10v7.5M18.5 10v7.5"/><path d="M3 21h18"/></svg></span>' +
+          '<span class="rt"><b>Банк симулятор</b><small>Деньги, банк, рейтинг, скины, биржа</small></span><span class="chev"></span></button>' +
+        '<button class="row" data-a="page" data-arg="million"><span class="ri ri-gold">' + A_SVG +
+          '<path d="M6 3h12l4 6-10 12L2 9z"/><path d="M2 9h20"/><path d="m12 21-4-12 4-6 4 6z"/></svg></span>' +
+          '<span class="rt"><b>Симулятор Миллионера</b><small>Деньги, работа, бизнесы, имущество</small></span><span class="chev"></span></button>' +
+      "</div>" +
+      '<p class="biz-note">Панель меняет прогресс только на твоём аккаунте.</p>';
+  }
+  function buildBankAdmin(body) {
+    body.innerHTML = aBack("Банк симулятор") +
+      '<div class="card kvs">' +
         '<div class="kv"><span>Сезон</span><b>' + SEASON + "</b></div>" +
       "</div>" +
 
@@ -1235,7 +1265,7 @@
   }
   function updAdmin() {
     var body = $("adminBody");
-    if (!body || !isAdmin) return;
+    if (!body || !isAdmin || adminPage !== "bank") return;
     setV(body, "a-bal", fmt(S.bal) + " ₽");
     var rt = setV(body, "a-rt", S.rating + " · " + ratingInfo(S.rating).t);
     if (rt) rt.style.color = ratingInfo(S.rating).c;
@@ -1251,7 +1281,15 @@
     updAdmin();
   }
   function adminAct(a, arg) {
-    if (!isAdmin || !ready) return;
+    if (!isAdmin) return;
+    if (a === "page") {
+      adminPage = arg;
+      buildAdmin();
+      window.scrollTo(0, 0);
+      haptic("impact");
+      return;
+    }
+    if (!ready) return;
     var inp = $("aAmount");
     if (a === "add" || a === "set") {
       var n = aNum(inp && inp.value);
@@ -1322,7 +1360,7 @@
     }, function () { adminDone(false); });
   }
   document.addEventListener("click", function (e) {
-    if (e.target.closest && e.target.closest('[data-go="admin"]')) setTimeout(buildAdmin, 0);
+    if (e.target.closest && e.target.closest('[data-go="admin"]')) { adminPage = "home"; setTimeout(buildAdmin, 0); }
   });
   var adminBody = $("adminBody");
   if (adminBody) {

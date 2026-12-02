@@ -596,6 +596,7 @@
       refresh();
     }
     if (--saveIn <= 0) { saveIn = 5; save(); }
+    aUpd();
   }, 1000);
 
   // плавный баланс между секундами
@@ -607,6 +608,171 @@
       setTimeout(function () { access(); if (ready) { refresh(); showPending(); } }, 60);
     }
   });
+
+  /* ════════ АДМИН-ПАНЕЛЬ (только админ с проверенной подписью Telegram) ════════ */
+  var aBox = null;
+  function aRowHtml(a, ico, t, sub) {
+    return '<button class="row" data-ma="' + a + '"><span class="ri ri-gray">' + ico + "</span>" +
+      '<span class="rt"><b>' + t + "</b><small>" + sub + '</small></span><span class="chev"></span></button>';
+  }
+  function aNum(v) {
+    v = String(v || "").replace(/\s+/g, "").replace(",", ".");
+    var n = Number(v);
+    return isFinite(n) && n >= 0 && n <= 1e18 ? Math.floor(n) : null;
+  }
+  function aRender(box) {
+    aBox = box;
+    if (!box) return;
+    if (!early) { box.innerHTML = '<p class="empty">Нет доступа</p>'; return; }
+    if (!ready) {
+      box.innerHTML = '<p class="empty">Игра загружается…</p>';
+      setTimeout(function () { if (aBox === box && document.body.contains(box)) aRender(box); }, 400);
+      return;
+    }
+    box.innerHTML =
+      '<div class="card kvs">' +
+        '<div class="kv"><span>Выход игры</span><b data-mv="rel"></b></div>' +
+        '<div class="kv"><span>Статус</span><b data-mv="rank"></b></div>' +
+        '<div class="kv"><span>Состояние</span><b data-mv="worth"></b></div>' +
+        '<div class="kv"><span>Доход</span><b data-mv="inc"></b></div>' +
+        '<div class="kv"><span>Сезон</span><b>' + SEASON + "</b></div>" +
+      "</div>" +
+
+      '<p class="sec">💰 Деньги</p>' +
+      '<div class="card">' +
+        '<div class="a-bal"><span>Баланс</span><b data-mv="bal"></b></div>' +
+        '<div class="a-row"><input class="a-input" data-mi="amount" type="text" inputmode="numeric" placeholder="Сумма, ₽">' +
+          '<button class="sbtn" data-ma="add">Выдать</button>' +
+          '<button class="sbtn sell" data-ma="set">Установить</button></div>' +
+        '<div class="st-btns">' +
+          '<button class="sbtn sell" data-ma="plus" data-arg="1000000">+1 млн</button>' +
+          '<button class="sbtn sell" data-ma="plus" data-arg="100000000">+100 млн</button>' +
+          '<button class="sbtn sell" data-ma="plus" data-arg="1000000000">+1 млрд</button>' +
+          '<button class="sbtn sell" data-ma="plus" data-arg="1000000000000">+1 трлн</button>' +
+        "</div>" +
+        '<button class="sbtn danger w100" data-ma="zero">Обнулить баланс</button>' +
+      "</div>" +
+
+      '<p class="sec">💼 Работа</p>' +
+      '<div class="card"><div class="a-job">' +
+        '<button class="sbtn sell" data-ma="jobdn" aria-label="Ниже">‹</button>' +
+        '<span class="a-job-t"><b data-mv="jobname"></b><small data-mv="jobpay"></small></span>' +
+        '<button class="sbtn sell" data-ma="jobup" aria-label="Выше">›</button>' +
+      '</div><p class="biz-note">Нужные для работы вещи выдаются автоматически.</p></div>' +
+
+      '<p class="sec">🛠 Инструменты</p>' +
+      '<div class="group">' +
+        aRowHtml("items", "🛍", "Открыть всё имущество", "Все " + ITEMS.length + " покупок сразу") +
+        aRowHtml("biz1", "🏪", "Все бизнесы +1 уровень", "Открывает закрытые") +
+        aRowHtml("biz10", "🏭", "Все бизнесы +10 уровней", "Для быстрого теста дохода") +
+        aRowHtml("offline", "🌙", "Тест оффлайн-дохода", "Как будто тебя не было 3 часа") +
+        aRowHtml("event", "🎲", "Случайное событие", "Премия, штраф, лотерея…") +
+        aRowHtml("push", "🔔", "Тестовое уведомление", "Проверить push") +
+        aRowHtml("open", "💎", "Открыть игру", "Перейти в Симулятор Миллионера") +
+      "</div>" +
+
+      '<p class="sec">⚠️ Опасная зона</p>' +
+      '<button class="btn danger w100" data-ma="wipe">Сбросить мой прогресс в Миллионере</button>' +
+      '<p class="a-msg" data-mv="msg"></p>';
+
+    box.addEventListener("click", function (e) {
+      var b = e.target.closest && e.target.closest("[data-ma]");
+      if (b && !b.disabled) aAct(b.dataset.ma, b.dataset.arg);
+    });
+    aUpd();
+  }
+  function aUpd() {
+    if (!aBox || !document.body.contains(aBox) || !aBox.querySelector('[data-mv="bal"]')) return;
+    function v(k, t) { var n = aBox.querySelector('[data-mv="' + k + '"]'); if (n && n.textContent !== t) n.textContent = t; }
+    v("rel", released() ? "Вышла ✓" : "через " + cdText(left()));
+    v("rank", RANKS[S.rank].ico + " " + RANKS[S.rank].name);
+    v("worth", short(worth()) + " ₽");
+    v("inc", "+" + rate(tapPay()) + " ₽/смена · +" + rate(perSec()) + " ₽/сек");
+    v("bal", fmt(S.bal) + " ₽");
+    v("jobname", job().ico + " " + job().name + " (" + (S.job + 1) + " из " + JOBS.length + ")");
+    v("jobpay", "+" + short(job().pay) + " ₽ за смену");
+    aBox.querySelector('[data-ma="jobdn"]').disabled = S.job <= 0;
+    aBox.querySelector('[data-ma="jobup"]').disabled = S.job >= JOBS.length - 1;
+  }
+  var aMsgT = 0;
+  function aDone(text) {
+    haptic("success");
+    save(true);
+    refresh();
+    aUpd();
+    var m = aBox && aBox.querySelector('[data-mv="msg"]');
+    if (m) {
+      m.textContent = "✓ " + text;
+      clearTimeout(aMsgT);
+      aMsgT = setTimeout(function () { m.textContent = ""; }, 3000);
+    }
+  }
+  function openGame(then) {
+    var b = document.querySelector('[data-go="million"]');
+    if (b) b.click();
+    if (then) setTimeout(then, 200);
+  }
+  function aConfirm(msg, cb) {
+    var tg = window.Telegram && window.Telegram.WebApp;
+    if (tg && typeof tg.showConfirm === "function" && tg.isVersionAtLeast && tg.isVersionAtLeast("6.2")) {
+      try { tg.showConfirm(msg, cb); return; } catch (e) {}
+    }
+    cb(window.confirm(msg));
+  }
+  function aAct(a, arg) {
+    if (!early || !ready) return;
+    var inp = aBox && aBox.querySelector('[data-mi="amount"]');
+    if (a === "add" || a === "set") {
+      var n = aNum(inp && inp.value);
+      if (n === null || (inp && !inp.value.trim())) { haptic("warning"); if (inp) inp.focus(); return; }
+      if (a === "add") { S.bal = Math.min(1e18, S.bal + n); aDone("выдано +" + fmt(n) + " ₽"); }
+      else { S.bal = n; aDone("баланс = " + fmt(n) + " ₽"); }
+      inp.value = "";
+    } else if (a === "plus") {
+      S.bal = Math.min(1e18, S.bal + Number(arg)); aDone("выдано +" + short(Number(arg)) + " ₽");
+    } else if (a === "zero") {
+      S.bal = 0; aDone("баланс обнулён");
+    } else if (a === "jobup" || a === "jobdn") {
+      var i = clamp(S.job + (a === "jobup" ? 1 : -1), 0, JOBS.length - 1);
+      for (var j = 1; j <= i; j++) if (JOBS[j].need && !has(JOBS[j].need)) S.items.push(JOBS[j].need);
+      S.job = i;
+      aDone("работа → " + JOBS[i].name);
+    } else if (a === "items") {
+      S.items = ITEMS.map(function (x) { return x.id; }); aDone("открыто всё имущество");
+    } else if (a === "biz1" || a === "biz10") {
+      var add = a === "biz1" ? 1 : 10;
+      BIZ.forEach(function (b) { S.biz[b.id] = Math.min(5000, lvl(b.id) + add); });
+      aDone("все бизнесы +" + add + " ур.");
+    } else if (a === "offline") {
+      var secs = 3 * 3600, g = perSec() * secs;
+      if (g < 1) { haptic("warning"); aDone("нет бизнесов — сначала купи хоть один"); return; }
+      gain(g);
+      pendingOff = { secs: secs, v: g, cap: false };
+      aDone("оффлайн-доход +" + short(g) + " ₽");
+      openGame();
+    } else if (a === "event") {
+      openGame(function () { lifeEvent(); save(true); refresh(); });
+    } else if (a === "push") {
+      openGame(function () { haptic("success"); push("in", "Тестовое уведомление", "Проверка push (деньги не начислены)"); });
+    } else if (a === "open") {
+      openGame();
+    } else if (a === "wipe") {
+      aConfirm("Сбросить ВЕСЬ прогресс в Симуляторе Миллионера? Деньги, работа, бизнесы и имущество обнулятся.", function (ok) {
+        if (!ok) return;
+        S = fresh();
+        built = {};
+        document.querySelectorAll(".mpanel").forEach(function (p) { p.innerHTML = ""; });
+        refresh();
+        aDone("прогресс сброшен");
+      });
+    }
+  }
+  try {
+    Object.defineProperty(window, "LogovoMillionAdmin", {
+      value: Object.freeze({ render: aRender }),
+      writable: false, configurable: false, enumerable: false
+    });
+  } catch (e) {}
 
   /* ════════ СТАРТ ════════ */
   var local = null;
