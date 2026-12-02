@@ -48,35 +48,56 @@
   var MOON = SVG + '<path d="M20.5 13.2A8.5 8.5 0 1 1 10.8 3.5a6.6 6.6 0 0 0 9.7 9.7z"/></svg>';
   var SUN = SVG + '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>';
 
-  function isLight() {
-    return document.body.classList.contains("theme-light");
+  var THEMES = {
+    dark:   { name: "Тёмная",  cls: [],                              bg: "#0e0f11", ico: MOON, ri: "ri-gray" },
+    light:  { name: "Светлая", cls: ["theme-light"],                 bg: "#f2f2f7", ico: SUN,  ri: "ri-blue" },
+    red:    { name: "Красная", cls: ["theme-red"],                   bg: "#170a0b", ico: MOON, ri: "ri-red" },
+    yellow: { name: "Жёлтая",  cls: ["theme-light", "theme-yellow"], bg: "#fff5cc", ico: SUN,  ri: "ri-gold" }
+  };
+  var ALL_CLS = ["theme-light", "theme-red", "theme-yellow"];
+
+  function current() {
+    var b = document.body.classList;
+    if (b.contains("theme-yellow")) return "yellow";
+    if (b.contains("theme-red")) return "red";
+    if (b.contains("theme-light")) return "light";
+    return "dark";
   }
 
-  function applyTheme(light, persist) {
-    document.body.classList.toggle("theme-light", light);
+  function applyTheme(name, persist) {
+    var t = THEMES[name] || THEMES.dark;
+    ALL_CLS.forEach(function (c) { document.body.classList.toggle(c, t.cls.indexOf(c) >= 0); });
     if (persist) {
-      try { localStorage.setItem(THEME_KEY, light ? "light" : "dark"); } catch (e) {}
+      try { localStorage.setItem(THEME_KEY, name); } catch (e) {}
     }
-    if (elThemeVal) elThemeVal.textContent = light ? "Светлая" : "Тёмная";
-    if (elThemeIco) elThemeIco.innerHTML = light ? SUN : MOON;
-    var bg = light ? "#f2f2f7" : "#0e0f11";
+    if (elThemeVal) elThemeVal.textContent = t.name;
+    if (elThemeIco) { elThemeIco.innerHTML = t.ico; elThemeIco.className = "ri " + t.ri; }
+    document.querySelectorAll("[data-theme]").forEach(function (r) {
+      r.classList.toggle("is-on", r.getAttribute("data-theme") === name);
+    });
     var meta = document.querySelector('meta[name="theme-color"]');
-    if (meta) meta.setAttribute("content", bg);
+    if (meta) meta.setAttribute("content", t.bg);
     if (tg) {
       try {
-        if (typeof tg.setHeaderColor === "function") tg.setHeaderColor(bg);
-        if (typeof tg.setBackgroundColor === "function") tg.setBackgroundColor(bg);
+        if (typeof tg.setHeaderColor === "function") tg.setHeaderColor(t.bg);
+        if (typeof tg.setBackgroundColor === "function") tg.setBackgroundColor(t.bg);
       } catch (e) {}
     }
   }
 
-  if (elThemeRow) {
-    elThemeRow.addEventListener("click", function () {
-      applyTheme(!isLight(), true);
-      haptic("impact");
+  /* окно выбора темы */
+  var elSheet = document.getElementById("themeSheet");
+  function openThemes() { if (elSheet) { elSheet.hidden = false; haptic("impact"); } }
+  function closeThemes() { if (elSheet) elSheet.hidden = true; }
+  if (elThemeRow) elThemeRow.addEventListener("click", openThemes);
+  if (elSheet) {
+    elSheet.addEventListener("click", function (e) {
+      var r = e.target.closest && e.target.closest("[data-theme]");
+      if (r) { applyTheme(r.getAttribute("data-theme"), true); haptic("impact"); return; }
+      if (e.target === elSheet || (e.target.closest && e.target.closest("[data-tclose]"))) closeThemes();
     });
   }
-  applyTheme(isLight(), false);
+  applyTheme(current(), false);
 
   /* ════════ ЭКРАНЫ ════════ */
   var views = document.querySelectorAll(".view");

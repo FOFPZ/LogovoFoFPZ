@@ -14,13 +14,13 @@
 
   <link rel="preconnect" href="https://telegram.org" />
 
-  <link rel="stylesheet" href="css/style.css?v=20" />
+  <link rel="stylesheet" href="css/style.css?v=21" />
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🐺</text></svg>" />
 </head>
 <body>
 
   <!-- ранний выбор темы — без мигания -->
-  <script src="js/theme.js?v=1"></script>
+  <script src="js/theme.js?v=2"></script>
 
   <main class="app">
 
@@ -240,6 +240,22 @@
       </div>
     </section>
 
+    <!-- выбор темы -->
+    <div class="sheet" id="themeSheet" hidden>
+      <div class="sheet-box">
+        <div class="sheet-head">
+          <b>Тема</b>
+          <span><button class="link" data-tclose>Готово</button></span>
+        </div>
+        <div class="group">
+          <button class="row" data-theme="dark"><span class="sw sw-dark"></span><span class="rt"><b>Тёмная</b><small>Классика ночью</small></span><span class="tick"></span></button>
+          <button class="row" data-theme="light"><span class="sw sw-light"></span><span class="rt"><b>Светлая</b><small>Как днём в Telegram</small></span><span class="tick"></span></button>
+          <button class="row" data-theme="red"><span class="sw sw-red"></span><span class="rt"><b>Красная</b><small>Тёмная с красным</small></span><span class="tick"></span></button>
+          <button class="row" data-theme="yellow"><span class="sw sw-yellow"></span><span class="rt"><b>Жёлтая</b><small>Светлая и тёплая</small></span><span class="tick"></span></button>
+        </div>
+      </div>
+    </div>
+
     <!-- push-уведомления банка -->
     <div class="pushes" id="pushes" aria-live="polite"></div>
 
@@ -270,8 +286,8 @@
     </div>
   </main>
 
-  <script src="js/app.js?v=17"></script>
-  <script src="js/game.js?v=7"></script>
-  <script src="js/million.js?v=3"></script>
+  <script src="js/app.js?v=18"></script>
+  <script src="js/game.js?v=8"></script>
+  <script src="js/million.js?v=4"></script>
 </body>
 </html>

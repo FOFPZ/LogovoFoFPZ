@@ -23,18 +23,33 @@
   function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
   function rnd(a, b) { return a + Math.random() * (b - a); }
   function pick(a) { return a[Math.floor(Math.random() * a.length)]; }
-  function fmt(n) {
-    n = Math.floor(Math.abs(n));
-    return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, " ");
+  /* числа: до трлн — по-русски, дальше буквы aa, ab … dc (до 10^256) */
+  var MAX = 1e256;
+  function suffix(k) {
+    var i = k - 5;   // k = 5 → 10^15 → «aa»
+    return String.fromCharCode(97 + Math.floor(i / 26)) + String.fromCharCode(97 + i % 26);
   }
   function short(n) {
+    if (!isFinite(n)) return "∞";
     var a = Math.abs(n);
     function f(x) { return (Math.round(x * 100) / 100).toString().replace(".", ","); }
+    if (a >= 1e15) {
+      var k = Math.floor(Math.log10(a) / 3), v = n / Math.pow(10, 3 * k);
+      if (Math.abs(v) >= 999.995) { k++; v = n / Math.pow(10, 3 * k); }
+      else if (Math.abs(v) < 1) { k--; v = n / Math.pow(10, 3 * k); }
+      return f(v) + " " + suffix(k);
+    }
     if (a >= 1e12) return f(n / 1e12) + " трлн";
     if (a >= 1e9) return f(n / 1e9) + " млрд";
     if (a >= 1e6) return f(n / 1e6) + " млн";
     return fmt(n);
   }
+  function fmt(n) {
+    if (!isFinite(n)) return "∞";
+    if (Math.abs(n) >= 1e15) return short(n);
+    return String(Math.floor(Math.abs(n))).replace(/\B(?=(\d{3})+(?!\d))/g, " ");
+  }
+  function capBal(v) { return v >= 0 ? Math.min(MAX, v) : 0; }   // NaN/Infinity не ломают сохранение
   function price(p) {
     return p < 1000 ? p.toFixed(2).replace(".", ",") : fmt(p);
   }
@@ -112,7 +127,7 @@
       for (var k in o) { if (ids.indexOf(k) < 0 || !num(o[k], 0, hi) || o[k] % 1) return false; }
       return true;
     }
-    if (!num(d.bal, 0, 1e18) || !num(d.taps, 0, 1e12)) return false;
+    if (!num(d.bal, 0, MAX) || !num(d.taps, 0, 1e12)) return false;
     if (!num(d.bank, 0, 2) || d.bank % 1) return false;
     if (!num(d.rating, 300, 900)) return false;
     if (!levels(d.lv, UPGRADES.map(function (u) { return u.id; }), 10000)) return false;
@@ -120,8 +135,8 @@
     var skinIds = SKINS.map(function (x) { return x.id; });
     if (!Array.isArray(d.skins) || d.skins.some(function (x) { return skinIds.indexOf(x) < 0; })) return false;
     if (skinIds.indexOf(d.skin) < 0 || d.skins.indexOf(d.skin) < 0) return false;
-    if (d.stk && (!num(d.stk.sh, 0, 1e15) || !num(d.stk.avg, 0, 1e18))) return false;
-    if (d.loan && (!num(d.loan.due, 0, 1e20) || !num(d.loan.left, 0, 100) || !num(d.loan.pay, 0, 1e20))) return false;
+    if (d.stk && (!num(d.stk.sh, 0, MAX * 100) || !num(d.stk.avg, 0, MAX * 100))) return false;
+    if (d.loan && (!num(d.loan.due, 0, MAX * 100) || !num(d.loan.left, 0, 100) || !num(d.loan.pay, 0, MAX * 100))) return false;
     return true;
   }
 
@@ -275,6 +290,7 @@
   function save(force) {
     if (!ready) return;
     S.ts = now();
+    S.bal = capBal(S.bal);
     try { localStorage.setItem(SAVE_KEY, pack(S)); } catch (e) {}
     if (cloud && (force || now() - lastCloud > 15000)) {
       lastCloud = now();
@@ -1075,6 +1091,7 @@
       S.bal += ps * dt;
       if (gameOpen()) pendingIn += ps * dt;
     }
+    S.bal = capBal(S.bal);
     sec++;
     if (sec % 2 === 0) stockTick();
     if (S.co && now() - S.co.born >= STOCK_LIFE * 1000) rotateCompany();
@@ -1161,7 +1178,7 @@
   function aNum(v) {
     v = String(v || "").replace(/\s+/g, "").replace(",", ".");
     var n = Number(v);
-    return isFinite(n) && n >= 0 ? Math.floor(n) : null;
+    return isFinite(n) && n >= 0 && n <= MAX ? Math.floor(n) : null;
   }
   /* админка: сначала выбор игры, потом её инструменты */
   var adminPage = "home";
@@ -1210,7 +1227,7 @@
       '<p class="sec">💰 Деньги</p>' +
       '<div class="card">' +
         '<div class="a-bal"><span>Баланс</span><b data-v="a-bal"></b></div>' +
-        '<div class="a-row"><input class="a-input" id="aAmount" type="text" inputmode="numeric" placeholder="Сумма, ₽">' +
+        '<div class="a-row"><input class="a-input" id="aAmount" type="text" inputmode="numeric" placeholder="Сумма, ₽ (можно 1e100)">' +
           '<button class="sbtn" data-a="add">Выдать</button>' +
           '<button class="sbtn sell" data-a="set">Установить</button></div>' +
         '<div class="st-btns">' +
@@ -1218,6 +1235,12 @@
           '<button class="sbtn sell" data-a="plus" data-arg="100000000">+100 млн</button>' +
           '<button class="sbtn sell" data-a="plus" data-arg="1000000000">+1 млрд</button>' +
           '<button class="sbtn sell" data-a="plus" data-arg="1000000000000">+1 трлн</button>' +
+        "</div>" +
+        '<div class="st-btns">' +
+          '<button class="sbtn sell" data-a="plus" data-arg="1e15">+1 aa</button>' +
+          '<button class="sbtn sell" data-a="plus" data-arg="1e90">+1 az</button>' +
+          '<button class="sbtn sell" data-a="plus" data-arg="1e168">+1 bz</button>' +
+          '<button class="sbtn sell" data-a="max">MAX</button>' +
         "</div>" +
         '<button class="sbtn danger w100" data-a="zero">Обнулить баланс</button>' +
       "</div>" +
@@ -1294,11 +1317,13 @@
     if (a === "add" || a === "set") {
       var n = aNum(inp && inp.value);
       if (n === null) { haptic("warning"); if (inp) inp.focus(); return; }
-      if (a === "add") { S.bal += n; aDone("выдано +" + fmt(n) + " ₽"); }
+      if (a === "add") { S.bal = capBal(S.bal + n); aDone("выдано +" + fmt(n) + " ₽"); }
       else { S.bal = n; aDone("баланс = " + fmt(n) + " ₽"); }
       inp.value = "";
     } else if (a === "plus") {
-      S.bal += +arg; aDone("выдано +" + short(+arg) + " ₽");
+      S.bal = capBal(S.bal + Number(arg)); aDone("выдано +" + short(Number(arg)) + " ₽");
+    } else if (a === "max") {
+      S.bal = MAX; aDone("баланс = 10^256 (максимум)");
     } else if (a === "zero") {
       S.bal = 0; aDone("баланс обнулён");
     } else if (a === "bank") {
