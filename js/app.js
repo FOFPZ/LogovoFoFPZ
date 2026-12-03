@@ -71,7 +71,7 @@
       try { localStorage.setItem(THEME_KEY, name); } catch (e) {}
     }
     if (elThemeVal) elThemeVal.textContent = t.name;
-    if (elThemeIco) { elThemeIco.innerHTML = t.ico; elThemeIco.className = "ri " + t.ri; }
+    if (elThemeIco) { elThemeIco.innerHTML = t.ico; elThemeIco.className = "sc-ic " + t.ri; }
     document.querySelectorAll("[data-theme]").forEach(function (r) {
       r.classList.toggle("is-on", r.getAttribute("data-theme") === name);
     });
@@ -98,6 +98,25 @@
     });
   }
   applyTheme(current(), false);
+
+  /* ════════ ЧАСЫ (МСК) ════════ */
+  var elSb = document.getElementById("sbTime");
+  var elWt = document.getElementById("wTime");
+  var elWd = document.getElementById("wDate");
+  var fT, fD;
+  try {
+    fT = new Intl.DateTimeFormat("ru-RU", { timeZone: "Europe/Moscow", hour: "2-digit", minute: "2-digit" });
+    fD = new Intl.DateTimeFormat("ru-RU", { timeZone: "Europe/Moscow", weekday: "long", day: "numeric", month: "long" });
+  } catch (e) {}
+  function tick() {
+    var d = new Date();
+    var t = fT ? fT.format(d) : d.toTimeString().slice(0, 5);
+    if (elSb && elSb.textContent !== t) elSb.textContent = t;
+    if (elWt && elWt.textContent !== t) elWt.textContent = t;
+    if (elWd && fD) { var ds = fD.format(d); ds = ds.charAt(0).toUpperCase() + ds.slice(1); if (elWd.textContent !== ds) elWd.textContent = ds; }
+  }
+  tick();
+  setInterval(tick, 5000);
 
   /* ════════ ЭКРАНЫ ════════ */
   var views = document.querySelectorAll(".view");
