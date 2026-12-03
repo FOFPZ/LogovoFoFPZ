@@ -14,14 +14,41 @@
 
   <link rel="preconnect" href="https://telegram.org" />
 
-  <link rel="stylesheet" href="css/style.css?v=25" />
+  <link rel="stylesheet" href="css/style.css?v=26" />
   <link rel="icon" href="img/avatar-64.png" type="image/png" />
   <link rel="apple-touch-icon" href="img/avatar.jpg" />
 </head>
-<body>
+<body class="locked">
 
   <!-- ранний выбор темы — без мигания -->
   <script src="js/theme.js?v=2"></script>
+
+  <!-- ══════════ ЭКРАН БЛОКИРОВКИ (ради прикола) ══════════ -->
+  <div class="lock" id="lock" tabindex="0" aria-label="Потяни вверх, чтобы открыть">
+    <div class="lk-in" id="lkIn">
+      <div class="lk-pad" id="lkPad" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="5" y="11" width="14" height="10" rx="2.5" fill="currentColor" stroke="none"/>
+          <path class="lk-shackle" d="M8 11V7.5a4 4 0 0 1 8 0V11"/>
+        </svg>
+      </div>
+      <div class="lk-date" id="lkDate"></div>
+      <div class="lk-time" id="lkTime">--:--</div>
+
+      <div class="lk-note">
+        <img src="img/avatar-64.png" alt="" width="38" height="38">
+        <div class="lk-nt"><b>Логово FoFPZ</b><span>Добро пожаловать в логово! 🐺 Потяни вверх, чтобы войти.</span></div>
+        <small>сейчас</small>
+      </div>
+
+      <div class="lk-bottom">
+        <button class="lk-btn" type="button" data-lkbtn="torch" aria-label="Фонарик"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 2h10v4l-2 4v11a1 1 0 0 1-1 1h-4a1 1 0 0 1-1-1V10L7 6z"/><path d="M7 6h10M12 13v3"/></svg></button>
+        <div class="lk-hint"><i class="lk-arrow"></i><span>Потяни вверх, чтобы открыть</span></div>
+        <button class="lk-btn" type="button" data-lkbtn="cam" aria-label="Камера"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.5" r="3.5"/></svg></button>
+      </div>
+      <div class="lk-bar"></div>
+    </div>
+  </div>
 
   <main class="app">
 
@@ -301,7 +328,7 @@
     </div>
   </main>
 
-  <script src="js/app.js?v=20"></script>
+  <script src="js/app.js?v=21"></script>
   <script src="js/game.js?v=9"></script>
   <script src="js/million.js?v=4"></script>
 </body>

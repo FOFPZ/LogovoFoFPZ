@@ -103,6 +103,8 @@
   var elSb = document.getElementById("sbTime");
   var elWt = document.getElementById("wTime");
   var elWd = document.getElementById("wDate");
+  var elLt = document.getElementById("lkTime");
+  var elLd = document.getElementById("lkDate");
   var fT, fD;
   try {
     fT = new Intl.DateTimeFormat("ru-RU", { timeZone: "Europe/Moscow", hour: "2-digit", minute: "2-digit" });
@@ -113,10 +115,88 @@
     var t = fT ? fT.format(d) : d.toTimeString().slice(0, 5);
     if (elSb && elSb.textContent !== t) elSb.textContent = t;
     if (elWt && elWt.textContent !== t) elWt.textContent = t;
-    if (elWd && fD) { var ds = fD.format(d); ds = ds.charAt(0).toUpperCase() + ds.slice(1); if (elWd.textContent !== ds) elWd.textContent = ds; }
+    if (elLt && elLt.textContent !== t) elLt.textContent = t;
+    if (elWd && fD) { var ds = fD.format(d); ds = ds.charAt(0).toUpperCase() + ds.slice(1); if (elLd && elLd.textContent !== ds) elLd.textContent = ds; if (elWd.textContent !== ds) elWd.textContent = ds; }
   }
   tick();
   setInterval(tick, 5000);
+
+  /* ════════ ЭКРАН БЛОКИРОВКИ ════════ */
+  (function () {
+    var lock = document.getElementById("lock");
+    var inner = document.getElementById("lkIn");
+    if (!lock) { document.body.classList.remove("locked"); return; }
+    var startY = null, dy = 0, t0 = 0, done = false;
+    var H = function () { return window.innerHeight || 700; };
+
+    function setY(y) {
+      lock.style.transform = y ? "translate3d(0," + y + "px,0)" : "";
+      var k = Math.min(1, -y / (H() * 0.5));
+      inner.style.opacity = y ? String(1 - k * 0.7) : "";
+      document.body.style.setProperty("--lk", k.toFixed(3));
+    }
+    function unlock() {
+      if (done) return;
+      done = true;
+      lock.classList.remove("drag");
+      lock.classList.add("open");
+      document.body.classList.remove("locked");
+      document.body.style.removeProperty("--lk");
+      haptic("success");
+      setTimeout(function () { lock.hidden = true; lock.setAttribute("aria-hidden", "true"); }, 480);
+    }
+    function nudge() {
+      lock.classList.remove("nudge");
+      void lock.offsetWidth;
+      lock.classList.add("nudge");
+      haptic("impact");
+    }
+
+    lock.addEventListener("pointerdown", function (e) {
+      if (done || (e.target.closest && e.target.closest(".lk-btn"))) return;
+      startY = e.clientY; t0 = Date.now(); dy = 0;
+      lock.classList.add("drag");
+      try { lock.setPointerCapture(e.pointerId); } catch (err) {}
+    });
+    lock.addEventListener("pointermove", function (e) {
+      if (startY === null) return;
+      dy = Math.min(0, e.clientY - startY);
+      if (dy > -1) dy = 0;
+      setY(dy < 0 ? dy : 0);
+    });
+    function end() {
+      if (startY === null) return;
+      startY = null;
+      var dt = Math.max(1, Date.now() - t0);
+      var v = -dy / dt;                       // px/мс
+      if (-dy > H() * 0.22 || (v > 0.55 && -dy > 40)) unlock();
+      else {
+        lock.classList.remove("drag");
+        setY(0);
+        if (-dy < 6) nudge();                 // просто тапнули — подскажем
+      }
+    }
+    lock.addEventListener("pointerup", end);
+    lock.addEventListener("pointercancel", end);
+    lock.addEventListener("wheel", function (e) { if (Math.abs(e.deltaY) > 20) unlock(); }, { passive: true });
+    lock.addEventListener("keydown", function (e) {
+      if (e.key === "Enter" || e.key === " " || e.key === "ArrowUp") { e.preventDefault(); unlock(); }
+    });
+
+    /* фонарик и камера — для прикола */
+    lock.querySelectorAll("[data-lkbtn]").forEach(function (b) {
+      b.addEventListener("click", function () {
+        if (b.getAttribute("data-lkbtn") === "torch") {
+          b.classList.toggle("on");
+          lock.classList.toggle("torch", b.classList.contains("on"));
+        } else {
+          lock.classList.remove("flash"); void lock.offsetWidth; lock.classList.add("flash");
+        }
+        haptic("impact");
+      });
+    });
+    try { lock.focus({ preventScroll: true }); } catch (e) {}
+  })();
 
   /* ════════ ЭКРАНЫ ════════ */
   var views = document.querySelectorAll(".view");
