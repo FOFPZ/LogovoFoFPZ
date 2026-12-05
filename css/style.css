@@ -1201,3 +1201,41 @@ body.locked .lock.drag ~ .app .home, body.locked.dragging .home { transition: no
 @media (prefers-reduced-motion: reduce) {
   .lk-hint, .lock.nudge { animation: none; }
 }
+
+/* ═══════════ ОТКРЫТИЕ ЯРЛЫКА КАК ПРИЛОЖЕНИЯ ═══════════ */
+.zoom {
+  position: fixed;
+  z-index: 900;
+  overflow: hidden;
+  background: var(--bg);
+  pointer-events: none;
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.35);
+}
+.zoom.grow {
+  transition:
+    left 0.42s cubic-bezier(0.32, 0.72, 0, 1),
+    top 0.42s cubic-bezier(0.32, 0.72, 0, 1),
+    width 0.42s cubic-bezier(0.32, 0.72, 0, 1),
+    height 0.42s cubic-bezier(0.32, 0.72, 0, 1),
+    border-radius 0.42s cubic-bezier(0.32, 0.72, 0, 1),
+    opacity 0.2s ease;
+}
+.zoom.fade { opacity: 0; }
+.zoom-face {
+  position: absolute; inset: 0;
+  display: grid; place-items: center;
+  color: #fff;
+  transition: opacity 0.3s ease 0.08s;
+}
+.zoom-face img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.zoom-face svg { width: 30px; height: 30px; }
+/* открытие: иконка растворяется в приложении; закрытие: приложение превращается в иконку */
+.zoom.opening .zoom-face { animation: zFace 0.42s ease forwards; }
+.zoom.closing .zoom-face { animation: zFaceIn 0.42s ease forwards; }
+@keyframes zFace { 0%, 12% { opacity: 1; } 60%, 100% { opacity: 0; } }
+@keyframes zFaceIn { 0%, 35% { opacity: 0; } 85%, 100% { opacity: 1; } }
+
+/* рабочий стол уезжает «вглубь» при открытии и возвращается при закрытии */
+body.zooming .home { animation: none; }
+body.zoom-out-home .home { transform: scale(1.12); opacity: 0; }
+body.zooming .view.is-active { animation: none; }

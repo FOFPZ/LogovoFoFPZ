@@ -202,27 +202,110 @@
   var views = document.querySelectorAll(".view");
   var backBtn = tg && tg.BackButton;
 
-  function showView(id) {
-    var target = document.getElementById("view-" + id);
-    if (!target) return;
+  function allowed(id) {
+    if (!document.getElementById("view-" + id)) return false;
     // игры (и админка) — только для админа: пока блок скрыт, не открываем
     var gb = document.getElementById("gamesBlock");
-    if ((id === "game" || id === "million") && gb && gb.hidden) return;
-    if (id === "admin" && document.getElementById("adminRow").hidden) return;
+    if ((id === "game" || id === "million") && gb && gb.hidden) return false;
+    if (id === "admin" && document.getElementById("adminRow").hidden) return false;
+    return true;
+  }
+
+  function showView(id, quiet) {
+    if (!allowed(id)) return;
+    var target = document.getElementById("view-" + id);
     views.forEach(function (v) { v.classList.remove("is-active"); });
     target.classList.add("is-active");
     document.body.classList.add("in-view");
     window.scrollTo(0, 0);
     if (backBtn) try { backBtn.show(); } catch (e) {}
-    haptic("impact");
+    if (!quiet) haptic("impact");
   }
 
-  function goHome() {
+  function hideViews() {
     views.forEach(function (v) { v.classList.remove("is-active"); });
     document.body.classList.remove("in-view");
     window.scrollTo(0, 0);
     if (backBtn) try { backBtn.hide(); } catch (e) {}
+  }
+
+  /* ════════ ОТКРЫТИЕ «КАК НАСТОЯЩЕЕ ПРИЛОЖЕНИЕ» ════════ */
+  var EASE_MS = 420;
+  var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var busy = false, lastIcon = null;
+
+  function rectOf(el) {
+    var r = el.getBoundingClientRect();
+    return { l: r.left, t: r.top, w: r.width, h: r.height };
+  }
+  function place(layer, r, rad) {
+    layer.style.left = r.l + "px";
+    layer.style.top = r.t + "px";
+    layer.style.width = r.w + "px";
+    layer.style.height = r.h + "px";
+    layer.style.borderRadius = rad;
+  }
+  function full() {
+    var de = document.documentElement;
+    return { l: 0, t: 0, w: de.clientWidth || window.innerWidth, h: window.innerHeight };
+  }
+  function makeLayer(ic) {
+    var layer = document.createElement("div");
+    layer.className = "zoom";
+    var face = document.createElement("div");
+    face.className = "zoom-face " + ic.className.replace(/\bsc-ic\b/, "");
+    face.innerHTML = ic.innerHTML;
+    layer.appendChild(face);
+    document.body.appendChild(layer);
+    return layer;
+  }
+
+  function openApp(btn, id) {
+    if (busy || !allowed(id)) return;
+    var ic = btn.querySelector(".sc-ic");
+    lastIcon = ic;
+    if (reduce || !ic) { showView(id); return; }
+    busy = true;
     haptic("impact");
+    var layer = makeLayer(ic);
+    place(layer, rectOf(ic), "17px");
+    void layer.offsetWidth;                       // зафиксировать старт
+    document.body.classList.add("zooming", "zoom-out-home");
+    layer.classList.add("grow", "opening");
+    place(layer, full(), "0px");
+    setTimeout(function () {
+      showView(id, true);
+      layer.classList.add("fade");                // иконка растворяется в приложении
+      setTimeout(function () {
+        layer.remove();
+        document.body.classList.remove("zooming", "zoom-out-home");
+        busy = false;
+      }, 200);
+    }, EASE_MS);
+  }
+
+  function goHome() {
+    if (busy) return;
+    var ic = lastIcon;
+    var anyOpen = document.querySelector(".view.is-active");
+    if (reduce || !ic || !anyOpen) { hideViews(); haptic("impact"); return; }
+    busy = true;
+    haptic("impact");
+    var layer = makeLayer(ic);
+    place(layer, full(), "0px");
+    layer.classList.add("closing");
+    document.body.classList.add("zooming", "zoom-out-home");
+    hideViews();                                  // под слоем — уже рабочий стол
+    var target = rectOf(ic);
+    void layer.offsetWidth;
+    layer.classList.add("grow");
+    place(layer, target, "17px");                 // сжимаем в иконку, она проявляется
+    requestAnimationFrame(function () { document.body.classList.remove("zoom-out-home"); });
+    setTimeout(function () {
+      layer.remove();
+      document.body.classList.remove("zooming");
+      busy = false;
+    }, EASE_MS + 30);
   }
 
   function gameOpen() {
@@ -232,7 +315,9 @@
 
   document.querySelectorAll("[data-go]").forEach(function (btn) {
     btn.addEventListener("click", function () {
-      showView(btn.getAttribute("data-go"));
+      var id = btn.getAttribute("data-go");
+      if (btn.classList.contains("sc")) openApp(btn, id);
+      else showView(id);
     });
   });
   document.querySelectorAll("[data-back]").forEach(function (btn) {
