@@ -198,6 +198,50 @@
     try { lock.focus({ preventScroll: true }); } catch (e) {}
   })();
 
+  /* ════════ «СЛОМАННЫЙ» ТЕКСТ В «О СЕБЕ» ════════ */
+  (function () {
+    var el = document.getElementById("aboutGlitch");
+    if (!el) return;
+    var SYMS = ["!", "?", "#", "@"];
+    var HOLD = 2500;                       // сколько держится знак
+    var text = el.textContent;
+    el.textContent = "";
+    var vis = document.createElement("span");
+    vis.setAttribute("aria-hidden", "true");
+    var cells = [];
+    for (var i = 0; i < text.length; i++) {
+      var ch = text.charAt(i);
+      var sp = document.createElement("span");
+      sp.textContent = ch;
+      vis.appendChild(sp);
+      if (/[A-Za-zА-Яа-яЁё]/.test(ch)) cells.push({ el: sp, ch: ch, busy: false });
+    }
+    el.appendChild(vis);
+
+    function breakOne() {
+      var free = cells.filter(function (c) { return !c.busy; });
+      if (!free.length) return;
+      var c = free[Math.floor(Math.random() * free.length)];
+      c.busy = true;
+      c.el.textContent = SYMS[Math.floor(Math.random() * SYMS.length)];
+      c.el.className = "gl";
+      setTimeout(function () {
+        c.el.textContent = c.ch;
+        c.el.className = "";
+        c.busy = false;
+      }, HOLD);
+    }
+    function loop() {
+      var v = document.getElementById("view-about");
+      if (v && v.classList.contains("is-active") && !document.hidden) {
+        breakOne();
+        if (Math.random() < 0.35) breakOne();   // иногда ломается сразу 2
+      }
+      setTimeout(loop, 500 + Math.random() * 900);
+    }
+    loop();
+  })();
+
   /* ════════ ЭКРАНЫ ════════ */
   var views = document.querySelectorAll(".view");
   var backBtn = tg && tg.BackButton;
