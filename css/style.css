@@ -1256,3 +1256,7 @@ body.zooming .view.is-active { animation: none; }
   100% { transform: none; opacity: 1; }
 }
 .glitch-card .glitch { color: var(--text); margin: 0; font-size: 16px; }
+
+/* серый текст, красные символы */
+.glitch-card .glitch { color: var(--hint); }
+.glitch .gl { color: #ff3b30; }

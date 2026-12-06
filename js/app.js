@@ -203,7 +203,7 @@
     var el = document.getElementById("aboutGlitch");
     if (!el) return;
     var SYMS = ["!", "?", "#", "@"];
-    var HOLD = 2500;                       // сколько держится знак
+    var HOLD = 900;                        // сколько держится знак (0.9 с), потом буква возвращается
     var text = el.textContent;
     el.textContent = "";
     var vis = document.createElement("span");
@@ -237,7 +237,7 @@
         breakOne();
         if (Math.random() < 0.35) breakOne();   // иногда ломается сразу 2
       }
-      setTimeout(loop, 500 + Math.random() * 900);
+      setTimeout(loop, 350 + Math.random() * 650);
     }
     loop();
   })();
