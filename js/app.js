@@ -1,4 +1,4 @@
-/* Логово FoFPZ · простое меню, темы, «Сбербанк симулятор» */
+/* Логово FoFPZ · рабочий стол, экран блокировки, темы, тексты из config.json */
 (function () {
   "use strict";
 
@@ -199,24 +199,29 @@
   })();
 
   /* ════════ «СЛОМАННЫЙ» ТЕКСТ В «О СЕБЕ» ════════ */
-  (function () {
+  var setAboutText = (function () {
     var el = document.getElementById("aboutGlitch");
-    if (!el) return;
+    if (!el) return function () {};
     var SYMS = ["!", "?", "#", "@"];
     var HOLD = 900;                        // сколько держится знак (0.9 с), потом буква возвращается
-    var text = el.textContent;
-    el.textContent = "";
-    var vis = document.createElement("span");
-    vis.setAttribute("aria-hidden", "true");
     var cells = [];
-    for (var i = 0; i < text.length; i++) {
-      var ch = text.charAt(i);
-      var sp = document.createElement("span");
-      sp.textContent = ch;
-      vis.appendChild(sp);
-      if (/[A-Za-zА-Яа-яЁё]/.test(ch)) cells.push({ el: sp, ch: ch, busy: false });
+
+    function render(text) {
+      el.setAttribute("aria-label", text);
+      el.textContent = "";
+      var vis = document.createElement("span");
+      vis.setAttribute("aria-hidden", "true");
+      cells = [];
+      for (var i = 0; i < text.length; i++) {
+        var ch = text.charAt(i);
+        var sp = document.createElement("span");
+        sp.textContent = ch;
+        vis.appendChild(sp);
+        if (/[A-Za-zА-Яа-яЁё]/.test(ch)) cells.push({ el: sp, ch: ch, busy: false });
+      }
+      el.appendChild(vis);
     }
-    el.appendChild(vis);
+    render(el.textContent);
 
     function breakOne() {
       var free = cells.filter(function (c) { return !c.busy; });
@@ -240,7 +245,48 @@
       setTimeout(loop, 350 + Math.random() * 650);
     }
     loop();
+    return render;
   })();
+
+  /* ════════ ТЕКСТЫ ИЗ config.json (меняются в админке) ════════ */
+  var LIMITS = { about: 1500, channel: 600, lockTitle: 40, lockText: 200 };
+  var DEFAULTS = {
+    about: (document.getElementById("aboutGlitch") || {}).getAttribute ? document.getElementById("aboutGlitch").getAttribute("aria-label") : "",
+    channel: (document.getElementById("channelText") || {}).textContent || "",
+    lockTitle: (document.getElementById("lkNoteTitle") || {}).textContent || "",
+    lockText: (document.getElementById("lkNoteText") || {}).textContent || ""
+  };
+  var cfgNow = {};
+  function clean(cfg) {
+    var out = {};
+    Object.keys(LIMITS).forEach(function (k) {
+      var v = cfg && typeof cfg[k] === "string" ? cfg[k].trim() : "";
+      out[k] = (v || DEFAULTS[k]).slice(0, LIMITS[k]);
+    });
+    return out;
+  }
+  function applyConfig(cfg) {
+    var c = clean(cfg);
+    var set = function (id, t) { var e = document.getElementById(id); if (e && e.textContent !== t) e.textContent = t; };
+    if (c.about !== cfgNow.about) setAboutText(c.about);
+    set("channelText", c.channel);
+    set("lkNoteTitle", c.lockTitle);
+    set("lkNoteText", c.lockText);
+    cfgNow = c;
+    return c;
+  }
+  // текст только через textContent — никакого HTML из конфига
+  fetch("config.json?t=" + Date.now(), { cache: "no-store" })
+    .then(function (r) { return r.ok ? r.json() : null; })
+    .then(function (cfg) { if (cfg) applyConfig(cfg); })
+    .catch(function () {});
+  window.Logovo = {
+    applyConfig: applyConfig,
+    current: function () { return clean(cfgNow.about ? cfgNow : {}); },
+    defaults: function () { return clean({}); },
+    limits: LIMITS,
+    haptic: haptic
+  };
 
   /* ════════ ЭКРАНЫ ════════ */
   var views = document.querySelectorAll(".view");
@@ -248,9 +294,7 @@
 
   function allowed(id) {
     if (!document.getElementById("view-" + id)) return false;
-    // игры (и админка) — только для админа: пока блок скрыт, не открываем
-    var gb = document.getElementById("gamesBlock");
-    if ((id === "game" || id === "million") && gb && gb.hidden) return false;
+    // админка — только для владельца: пока ярлык скрыт, не открываем
     if (id === "admin" && document.getElementById("adminRow").hidden) return false;
     return true;
   }
@@ -350,11 +394,6 @@
       document.body.classList.remove("zooming");
       busy = false;
     }, EASE_MS + 30);
-  }
-
-  function gameOpen() {
-    var g = document.getElementById("view-game");
-    return !!(g && g.classList.contains("is-active"));
   }
 
   document.querySelectorAll("[data-go]").forEach(function (btn) {

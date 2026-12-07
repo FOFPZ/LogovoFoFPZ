@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#0e0f11" />
   <!-- защита: на страницу нельзя подсунуть чужие скрипты -->
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://telegram.org; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; font-src 'self'; frame-src 'self' tg:; object-src 'none'; base-uri 'self'; form-action 'none'" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://telegram.org; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://api.github.com; font-src 'self'; frame-src 'self' tg:; object-src 'none'; base-uri 'self'; form-action 'none'" />
   <meta name="referrer" content="no-referrer" />
   <title>Логово FoFPZ</title>
   <meta name="description" content="Mini App канала Логово FoFPZ — канал и автор." />
@@ -14,7 +14,7 @@
 
   <link rel="preconnect" href="https://telegram.org" />
 
-  <link rel="stylesheet" href="css/style.css?v=32" />
+  <link rel="stylesheet" href="css/style.css?v=33" />
   <link rel="icon" href="img/avatar-64.png" type="image/png" />
   <link rel="apple-touch-icon" href="img/avatar.jpg" />
 </head>
@@ -37,7 +37,7 @@
 
       <div class="lk-note">
         <img src="img/avatar-64.png" alt="" width="38" height="38">
-        <div class="lk-nt"><b>Логово FoFPZ</b><span>Добро пожаловать в логово! 🐺 Потяни вверх, чтобы войти.</span></div>
+        <div class="lk-nt"><b id="lkNoteTitle">Логово FoFPZ</b><span id="lkNoteText">Добро пожаловать в логово! 🐺 Потяни вверх, чтобы войти.</span></div>
         <small>сейчас</small>
       </div>
 
@@ -88,21 +88,6 @@
           <span class="sc-ic"><img src="img/app_about.jpg" alt=""></span>
           <span class="sc-lb">О себе</span>
         </button>
-
-        <!-- игры: видны только админу (подпись Telegram проверяется в game.js) -->
-        <div id="gamesBlock" hidden>
-          <button class="sc" data-go="game">
-            <span class="sc-ic"><img src="img/app_bank.jpg" alt=""></span>
-            <span class="sc-lb">Банк 2.0</span>
-          </button>
-          <button class="sc" data-go="million">
-            <span class="sc-ic"><img src="img/app_million.jpg" alt=""></span>
-            <span class="badge" id="mRowTag">Скоро</span>
-            <span class="sc-lb">Миллионер</span>
-            <small id="mRowSub" hidden></small>
-          </button>
-        </div>
-
         <button class="sc" id="themeRow">
           <span class="sc-ic ri-gray" id="themeIco"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.5 13.2A8.5 8.5 0 1 1 10.8 3.5a6.6 6.6 0 0 0 9.7 9.7z"/></svg></span>
           <span class="sc-lb">Тема</span>
@@ -123,7 +108,7 @@
       <img class="hero" src="img/hero_channel.jpg" alt="" width="96" height="96">
       <h2 class="vt vt-c">Мой канал</h2>
       <div class="card">
-        <p>Главное логово в Telegram — новости, анонсы и всё важное в одном месте. Жду тебя!</p>
+        <p id="channelText">Главное логово в Telegram — новости, анонсы и всё важное в одном месте. Жду тебя!</p>
         <a class="btn" href="https://t.me/LogovoFoFPZ" target="_blank" rel="noopener">Открыть канал</a>
       </div>
     </section>
@@ -151,138 +136,11 @@
     </section>
 
     <!-- ══════════ АДМИН-ПАНЕЛЬ ══════════ -->
+    <!-- ══════════ АДМИНКА (только для владельца) ══════════ -->
     <section class="view" id="view-admin">
       <button class="back" data-back><i></i>Назад</button>
-      <h2 class="vt">Админ-панель</h2>
+      <h2 class="vt">Админка</h2>
       <div id="adminBody"></div>
-    </section>
-
-    <!-- ══════════ ИГРА 2.0 ══════════ -->
-    <section class="view" id="view-game">
-      <!-- закреплённая часть -->
-      <div class="g-head">
-        <div class="g-top">
-          <button class="g-back" data-back aria-label="Назад">‹</button>
-          <div class="g-bank">
-            <span class="g-logo" id="gLogo">S</span>
-            <div><b id="gBankName">SbyrBank</b><small id="gBankSub">Банк 1 из 3</small></div>
-          </div>
-          <button class="bell" id="bellBtn" aria-label="Уведомления">🔔<span class="bell-n" id="bellN" hidden>0</span></button>
-        </div>
-
-        <div class="bank">
-          <div class="bank-balance"><span id="balance">0</span> ₽</div>
-          <span class="bank-rate" id="rate">+1 ₽ за тап</span>
-          <div class="bank-meta">
-            <span class="pill" id="ratingPill">⭐ Рейтинг 500</span>
-            <span class="pill" id="skinPill">💳 Классика</span>
-            <span class="pill pill-loan" id="loanPill" hidden></span>
-          </div>
-        </div>
-
-        <div class="tapzone">
-          <button class="tap-card" id="tapBtn" aria-label="Заработать">
-            <span class="tc-bank" id="tcBank">SbyrBank</span>
-            <span class="tc-skin" id="tcSkin">Классика</span>
-            <span class="tc-chip"></span>
-            <span class="tc-wolf" id="tcWolf" hidden>🐺</span>
-            <span class="tc-num">•••• 2026</span>
-            <span class="tc-rub">₽</span>
-          </button>
-          <div class="floaters" id="floaters" aria-hidden="true"></div>
-        </div>
-
-        <div class="game-tabs" id="gameTabs">
-          <button class="gtab is-active" data-gtab="upg"><i>💳</i>Апгрейды</button>
-          <button class="gtab" data-gtab="biz"><i>🌍</i>Бизнесы</button>
-          <button class="gtab" data-gtab="stock"><i>📈</i>Биржа</button>
-          <button class="gtab" data-gtab="loan"><i>🏦</i>Кредиты</button>
-          <button class="gtab" data-gtab="skin"><i>🎨</i>Скины</button>
-          <button class="gtab" data-gtab="bank"><i>👑</i>Банки</button>
-        </div>
-      </div>
-
-      <!-- прокручиваемая часть -->
-      <div class="g-scroll" id="gScroll">
-        <div class="gpanel" id="p-upg"></div>
-        <div class="gpanel" id="p-biz" hidden></div>
-        <div class="gpanel" id="p-stock" hidden></div>
-        <div class="gpanel" id="p-loan" hidden></div>
-        <div class="gpanel" id="p-skin" hidden></div>
-        <div class="gpanel" id="p-bank" hidden></div>
-      </div>
-    </section>
-
-    <!-- ══════════ СИМУЛЯТОР МИЛЛИОНЕРА ══════════ -->
-    <section class="view" id="view-million">
-      <!-- до выхода: таймер -->
-      <div class="m-lock" id="mLock">
-        <button class="back" data-back><i></i>Назад</button>
-        <div class="m-lock-in">
-          <div class="m-badge">💎</div>
-          <h2>Симулятор Миллионера</h2>
-          <p class="m-date">Выход 4 декабря в 21:00 МСК</p>
-          <div class="m-cd">
-            <div><b id="mcdD">0</b><small>дней</small></div>
-            <div><b id="mcdH">00</b><small>часов</small></div>
-            <div><b id="mcdM">00</b><small>минут</small></div>
-            <div><b id="mcdS">00</b><small>секунд</small></div>
-          </div>
-          <p class="sec">Что тебя ждёт</p>
-          <div class="group">
-            <div class="row"><span class="ri ri-blue">💼</span><span class="rt"><b>Карьера</b><small>11 профессий — от промоутера до олигарха</small></span></div>
-            <div class="row"><span class="ri ri-green">🏪</span><span class="rt"><b>Бизнесы</b><small>От лимонадной лавки до космической компании</small></span></div>
-            <div class="row"><span class="ri ri-orange">🛥</span><span class="rt"><b>Имущество</b><small>Машины, квартиры, яхта и свой остров</small></span></div>
-            <div class="row"><span class="ri ri-gold">🏆</span><span class="rt"><b>Статусы</b><small>Бедняк → Миллионер → Миллиардер</small></span></div>
-          </div>
-        </div>
-      </div>
-
-      <!-- игра -->
-      <div class="m-game" id="mGame" hidden>
-        <div class="g-head">
-          <div class="g-top">
-            <button class="g-back" data-back aria-label="Назад">‹</button>
-            <div class="g-bank">
-              <span class="g-logo m-logo">💎</span>
-              <div><b>Симулятор Миллионера</b><small id="mRank">🥲 Бедняк</small></div>
-            </div>
-            <span class="tag" id="mEarly" hidden>Ранний доступ</span>
-          </div>
-
-          <div class="bank">
-            <div class="bank-balance"><span id="mBal">0</span> ₽</div>
-            <span class="bank-rate" id="mRate">+1 ₽ за смену</span>
-            <div class="bank-meta">
-              <span class="pill" id="mJobPill">🪧 Промоутер</span>
-              <span class="pill" id="mWorthPill">📈 Состояние 0 ₽</span>
-            </div>
-          </div>
-
-          <div class="tapzone">
-            <button class="m-work" id="mWork" aria-label="Работать">
-              <span class="mw-ico" id="mwIco">🪧</span>
-              <span class="mw-t"><b>Работать</b><small id="mwJob">Промоутер · +1 ₽</small></span>
-              <span class="mw-go">›</span>
-            </button>
-            <div class="floaters" id="mFloat" aria-hidden="true"></div>
-          </div>
-
-          <div class="game-tabs m-tabs">
-            <button class="mtab is-active" data-mtab="job"><i>💼</i>Работа</button>
-            <button class="mtab" data-mtab="biz"><i>🏪</i>Бизнес</button>
-            <button class="mtab" data-mtab="items"><i>🛍</i>Имущество</button>
-            <button class="mtab" data-mtab="rank"><i>🏆</i>Статус</button>
-          </div>
-        </div>
-
-        <div class="g-scroll" id="mScroll">
-          <div class="mpanel" id="mp-job"></div>
-          <div class="mpanel" id="mp-biz" hidden></div>
-          <div class="mpanel" id="mp-items" hidden></div>
-          <div class="mpanel" id="mp-rank" hidden></div>
-        </div>
-      </div>
     </section>
 
     <!-- выбор темы -->
@@ -301,38 +159,9 @@
       </div>
     </div>
 
-    <!-- push-уведомления банка -->
-    <div class="pushes" id="pushes" aria-live="polite"></div>
-
-    <!-- история уведомлений -->
-    <div class="sheet" id="notifSheet" hidden>
-      <div class="sheet-box">
-        <div class="sheet-head">
-          <b>Уведомления</b>
-          <span>
-            <button class="link" id="notifClear">Очистить</button>
-            <button class="link" data-close>Готово</button>
-          </span>
-        </div>
-        <div class="group nlist" id="notifList"></div>
-      </div>
-    </div>
-
-    <!-- оффлайн-доход -->
-    <div class="modal" id="offlineModal" hidden>
-      <div class="modal-box">
-        <div class="modal-ico">🌙</div>
-        <h3>С возвращением!</h3>
-        <p>Тебя не было <b id="offAway"></b>.<br>Бизнесы всё это время работали:</p>
-        <div class="modal-gain" id="offGain">+0 ₽</div>
-        <div class="modal-note" id="offNote"></div>
-        <button class="btn btn-bank" id="offTake">Забрать</button>
-      </div>
-    </div>
   </main>
 
-  <script src="js/app.js?v=26"></script>
-  <script src="js/game.js?v=9"></script>
-  <script src="js/million.js?v=4"></script>
+  <script src="js/app.js?v=27"></script>
+  <script src="js/admin.js?v=1"></script>
 </body>
 </html>
