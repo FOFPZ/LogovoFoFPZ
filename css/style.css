@@ -1260,3 +1260,5 @@ body.zooming .view.is-active { animation: none; }
 /* серый текст, красные символы */
 .glitch-card .glitch { color: var(--hint); }
 .glitch .gl { color: #ff3b30; }
+
+.ri-steam { background: linear-gradient(180deg, #2a475e, #171a21); }
