@@ -356,7 +356,7 @@ body.tg-native .back { display: none; }
 /* ═══════════ ГЛАВНЫЙ ЭКРАН «ТЕЛЕФОН» ═══════════ */
 /* обои Telegram с узором */
 :root {
-  --pat: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='150' height='150' viewBox='0 0 150 150' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='26' cy='34' r='6.5'/%3E%3Ccircle cx='16' cy='23' r='3'/%3E%3Ccircle cx='23.5' cy='17' r='3'/%3E%3Ccircle cx='32' cy='18' r='3'/%3E%3Ccircle cx='38' cy='26' r='3'/%3E%3Cpath d='M112 20a12 12 0 1 0 8 19 9.5 9.5 0 0 1-8-19z'/%3E%3Cpath d='M68 62l3.4 7.6 8.2.8-6.2 5.4 1.9 8-7.3-4.3-7.3 4.3 1.9-8-6.2-5.4 8.2-.8z'/%3E%3Cpath d='M98 106l30-12-10 27-6-9zM112 112l16-18'/%3E%3Ccircle cx='28' cy='112' r='5'/%3E%3Cpath d='M74 124v10M69 129h10'/%3E%3Cpath d='M128 62v8M124 66h8'/%3E%3C/svg%3E");
+  --pat: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='150' height='150' viewBox='0 0 150 150' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M27 40s-11-6.5-11-14a6 6 0 0 1 11-3.3A6 6 0 0 1 38 26c0 7.5-11 14-11 14z'/%3E%3Cpath d='M112 20a12 12 0 1 0 8 19 9.5 9.5 0 0 1-8-19z'/%3E%3Cpath d='M68 62l3.4 7.6 8.2.8-6.2 5.4 1.9 8-7.3-4.3-7.3 4.3 1.9-8-6.2-5.4 8.2-.8z'/%3E%3Cpath d='M98 106l30-12-10 27-6-9zM112 112l16-18'/%3E%3Ccircle cx='28' cy='112' r='5'/%3E%3Cpath d='M74 124v10M69 129h10'/%3E%3Cpath d='M128 62v8M124 66h8'/%3E%3C/svg%3E");
 }
 body:not(.in-view) {
   background-color: var(--wall-base);
@@ -704,3 +704,6 @@ body.zooming .view.is-active { animation: none; }
 .a-hint b { color: var(--text); font-weight: 600; }
 .a-row { display: flex; gap: 8px; }
 .a-tstate { color: var(--hint); font-size: 13px; text-align: center; }
+
+/* светлые аниме-картинки: тонкая обводка, чтобы не сливались со светлым фоном */
+.hero, .avatar img, .lk-note img { box-shadow: 0 0 0 1px var(--line); }
