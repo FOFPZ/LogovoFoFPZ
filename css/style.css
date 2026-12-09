@@ -1,96 +1,176 @@
-/* Логово FoFPZ · простое меню в стиле Telegram · тёмная / светлая тема */
+/* Логово FoFPZ · Mini App в стиле Telegram
+   Темы: Тёмная / Светлая (подхватывают цвета Telegram), Красная, Жёлтая.
+   Внутри Telegram тёмная и светлая темы берут цвета из клиента (js/app.js → tgColors). */
 
+/* ═══════════ ПАЛИТРЫ ═══════════ */
 :root {
-  --bg: #0e0f11;
-  --card: #1c1c1e;
-  --line: rgba(255, 255, 255, 0.08);
-  --text: #ffffff;
-  --hint: #8e8e93;
-  --accent: #f97316;
-  --green: #21a038;
-  --press: #2c2c2e;
+  /* Тёмная — как Telegram Night */
+  --bg: #0e1621;
+  --card: #17212b;
+  --press: #202b36;
+  --line: rgba(255, 255, 255, 0.07);
+  --text: #f5f5f5;
+  --hint: #7f91a4;
+  --accent: #6ab3f3;
+  --btn: #5288c1;
+  --btn-text: #ffffff;
+  --soft: rgba(106, 179, 243, 0.13);
+  --field: #0e1621;
+  --sec-head: #7f91a4;
+  --danger: #ec3942;
+  --ok: #4fae4e;
+
+  --wall-base: #0e1621;
+  --wall:
+    radial-gradient(70% 45% at 8% 22%, rgba(79, 91, 213, 0.42), transparent 70%),
+    radial-gradient(65% 45% at 95% 55%, rgba(150, 47, 191, 0.34), transparent 70%),
+    radial-gradient(70% 45% at 15% 100%, rgba(221, 108, 185, 0.24), transparent 70%);
+  --pat-c: rgba(255, 255, 255, 0.04);
+  --wdg: #17212b;
+  --wdg-text: #f5f5f5;
+  --label: #ffffff;
+  --label-shadow: 0 1px 3px rgba(0, 0, 0, 0.55);
   --r: 12px;
-  --shadow: none;
-}
-body.theme-light {
-  --bg: #f2f2f7;
-  --card: #ffffff;
-  --line: rgba(60, 60, 67, 0.14);
-  --text: #000000;
-  --hint: #8a8a8e;
-  --press: #e9e9ee;
-  --shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
 }
 
+body.theme-light {
+  --bg: #f1f2f6;
+  --card: #ffffff;
+  --press: #eceef2;
+  --line: rgba(0, 0, 0, 0.08);
+  --text: #000000;
+  --hint: #707579;
+  --accent: #3390ec;
+  --btn: #3390ec;
+  --btn-text: #ffffff;
+  --soft: rgba(51, 144, 236, 0.1);
+  --field: #f1f2f6;
+  --sec-head: #6d6d72;
+  --danger: #e53935;
+
+  /* классические обои Telegram */
+  --wall-base: #b5cf9f;
+  --wall:
+    radial-gradient(75% 55% at 0% 0%, #dbddbb, transparent 72%),
+    radial-gradient(75% 55% at 100% 30%, #6ba587, transparent 72%),
+    radial-gradient(75% 55% at 0% 100%, #d5d88d, transparent 72%),
+    radial-gradient(75% 55% at 100% 100%, #88b884, transparent 72%);
+  --pat-c: rgba(0, 40, 0, 0.07);
+  --wdg: #ffffff;
+  --wdg-text: #000000;
+  --label: #ffffff;
+  --label-shadow: 0 1px 3px rgba(0, 0, 0, 0.45);
+}
+
+body.theme-red {
+  --bg: #150a0b;
+  --card: #241214;
+  --press: #321a1d;
+  --line: rgba(255, 150, 150, 0.1);
+  --text: #fff3f3;
+  --hint: #b28b8e;
+  --accent: #ff5a5f;
+  --btn: #e5383b;
+  --btn-text: #ffffff;
+  --soft: rgba(255, 90, 95, 0.14);
+  --field: #1b0d0f;
+  --sec-head: #b28b8e;
+
+  --wall-base: #150a0b;
+  --wall:
+    radial-gradient(70% 45% at 8% 22%, rgba(229, 56, 59, 0.38), transparent 70%),
+    radial-gradient(65% 45% at 95% 60%, rgba(255, 120, 60, 0.22), transparent 70%),
+    radial-gradient(70% 45% at 15% 100%, rgba(160, 20, 40, 0.3), transparent 70%);
+  --pat-c: rgba(255, 200, 200, 0.06);
+  --wdg: #241214;
+  --wdg-text: #fff3f3;
+}
+
+body.theme-yellow {
+  --bg: #fff4cc;
+  --card: #fffdf4;
+  --press: #fbefc2;
+  --line: rgba(130, 95, 0, 0.14);
+  --text: #2b2200;
+  --hint: #94834d;
+  --accent: #c98500;
+  --btn: #d99500;
+  --btn-text: #ffffff;
+  --soft: rgba(201, 133, 0, 0.13);
+  --field: #fff6d6;
+  --sec-head: #94834d;
+
+  --wall-base: #ffd96a;
+  --wall:
+    radial-gradient(75% 55% at 0% 0%, #fff1b8, transparent 72%),
+    radial-gradient(75% 55% at 100% 30%, #ffc23d, transparent 72%),
+    radial-gradient(75% 55% at 0% 100%, #ffe48a, transparent 72%),
+    radial-gradient(75% 55% at 100% 100%, #ffab2e, transparent 72%);
+  --pat-c: rgba(110, 70, 0, 0.1);
+  --wdg: #fffdf4;
+  --wdg-text: #2b2200;
+}
+
+/* ═══════════ БАЗА ═══════════ */
 * { box-sizing: border-box; margin: 0; padding: 0; }
 html, body { background: var(--bg); }
 body {
   color: var(--text);
-  font: 16px/1.35 -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-  letter-spacing: -0.01em;
+  font: 16px/1.38 -apple-system, BlinkMacSystemFont, "SF Pro Text", Roboto, "Segoe UI", "Helvetica Neue", Arial, sans-serif;
   -webkit-font-smoothing: antialiased;
   -webkit-tap-highlight-color: transparent;
   min-height: 100vh;
+  transition: background-color 0.2s;
 }
 button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; letter-spacing: inherit; }
 a { color: inherit; text-decoration: none; }
+::selection { background: var(--soft); }
 
 .app {
   max-width: 520px;
   margin: 0 auto;
-  padding: 16px 16px calc(28px + env(safe-area-inset-bottom, 0px));
+  padding: 12px 16px calc(28px + env(safe-area-inset-bottom, 0px));
 }
 
-/* ── Шапка ── */
-.top { text-align: center; padding: 18px 0 20px; }
-.avatar {
-  width: 88px; height: 88px;
-  margin: 0 auto 12px;
-  border-radius: 50%;
-  background: linear-gradient(160deg, #ffa24c, #f05d0e);
-  display: grid; place-items: center;
-  font-size: 46px;
-}
-.top h1 { font-size: 24px; font-weight: 700; letter-spacing: -0.02em; }
-.top p { color: var(--hint); font-size: 15px; margin-top: 2px; }
-
-/* ── Заголовки секций ── */
+/* ═══════════ СЕКЦИИ И СПИСКИ (как в настройках Telegram) ═══════════ */
 .sec {
-  font-size: 13px; font-weight: 500;
-  color: var(--hint);
+  font-size: 13px; font-weight: 400;
+  color: var(--sec-head);
   text-transform: uppercase;
-  letter-spacing: 0.02em;
+  letter-spacing: 0.01em;
   margin: 22px 16px 7px;
 }
 .sec b { text-transform: none; }
+.foot { color: var(--hint); font-size: 13px; line-height: 1.4; margin: -9px 16px 18px; }
 
-/* ── Список ── */
-.group {
+.group, .card {
   background: var(--card);
   border-radius: var(--r);
   overflow: hidden;
   margin-bottom: 16px;
-  box-shadow: var(--shadow);
 }
-.sec + .group { margin-top: 0; }
+.card { padding: 13px 16px; }
+.sec + .group, .sec + .card { margin-top: 0; }
+
 .row {
   width: 100%;
-  min-height: 52px;
+  min-height: 50px;
   display: flex;
   align-items: center;
   gap: 14px;
-  padding: 8px 16px;
+  padding: 7px 16px;
   text-align: left;
   position: relative;
-  transition: background 0.12s;
+  transition: background 0.15s;
 }
+.row[hidden] { display: none; }
 .row + .row::before {
   content: "";
   position: absolute;
   top: 0; right: 0; left: 60px;
   border-top: 0.5px solid var(--line);
 }
-button.row:active, a.row:active { background: var(--press); }
+button.row:active, a.row:active { background: var(--press); transition: none; }
 @media (hover: hover) { button.row:hover, a.row:hover { background: var(--press); } }
 
 .ri {
@@ -98,212 +178,210 @@ button.row:active, a.row:active { background: var(--press); }
   flex: none;
   border-radius: 8px;
   display: grid; place-items: center;
-  font-size: 16px;
   color: #fff;
 }
 .ri svg { width: 18px; height: 18px; }
-.ri-orange { background: linear-gradient(180deg, #ff9a3c, #f5730f); }
-.ri-violet { background: linear-gradient(180deg, #a07cff, #7c4dff); }
-.ri-green  { background: linear-gradient(180deg, #3cc95a, #1f9e3a); }
-.ri-blue   { background: linear-gradient(180deg, #5aa2ff, #2f7cf6); }
-.ri-gray   { background: linear-gradient(180deg, #8e8e93, #6c6c71); }
-.ri-red    { background: linear-gradient(180deg, #ff6259, #e53935); }
-.ri-gold   { background: linear-gradient(180deg, #ffc93c, #f0a000); }
+.ri-orange { background: #f5a00f; }
+.ri-violet { background: #8e6cf0; }
+.ri-green  { background: #3fb950; }
+.ri-blue   { background: #3e9ff0; }
+.ri-gray   { background: #8e8e93; }
+.ri-red    { background: #f2453d; }
+.ri-gold   { background: #f0b400; }
+.ri-steam  { background: linear-gradient(180deg, #2a475e, #1b2838); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.12); }
 
 .rt { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
-.rt b { font-weight: 500; font-size: 16px; }
-.rt small { color: var(--hint); font-size: 13.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-variant-numeric: tabular-nums; }
+.rt b { font-weight: 400; font-size: 16px; }
+.rt small { color: var(--hint); font-size: 13.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .rv { color: var(--hint); font-size: 16px; }
-.chev { flex: none; width: 8px; height: 14px; font-size: 0; position: relative; opacity: 0.55; }
+.chev { flex: none; width: 8px; height: 14px; position: relative; opacity: 0.6; }
 .chev::after {
-  content: ""; position: absolute; top: 3px; left: -1px;
+  content: ""; position: absolute; top: 3px; left: -2px;
   width: 7px; height: 7px;
   border-top: 2px solid var(--hint); border-right: 2px solid var(--hint);
   transform: rotate(45deg);
 }
 .tag {
   flex: none;
-  font-size: 11.5px; font-weight: 600;
-  padding: 3px 8px;
+  font-size: 12px; font-weight: 600;
+  padding: 2px 8px;
   border-radius: 999px;
-  background: rgba(249, 115, 22, 0.15);
+  background: var(--soft);
   color: var(--accent);
 }
 .tag[hidden] { display: none; }
 
-.foot { text-align: center; color: var(--hint); font-size: 12.5px; margin-top: 22px; opacity: 0.8; }
+/* ═══════════ КНОПКИ (как MainButton Telegram) ═══════════ */
+.btn {
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+  width: 100%;
+  min-height: 50px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--btn);
+  color: var(--btn-text);
+  font: inherit; font-size: 16px; font-weight: 600;
+  text-align: center;
+  cursor: pointer;
+  transition: filter 0.15s, transform 0.15s;
+}
+.btn svg { width: 20px; height: 20px; flex: none; }
+.btn:active { filter: brightness(0.9); transform: scale(0.985); }
+.btn:disabled { opacity: 0.55; cursor: default; transform: none; }
+.btn-ghost { background: var(--soft); color: var(--accent); }
+.link { color: var(--accent); font-weight: 600; font-size: 16px; padding: 6px 2px; }
 
-/* ── Экраны ── */
+/* ═══════════ ЭКРАНЫ ПРИЛОЖЕНИЙ ═══════════ */
 .view { display: none; }
 body.in-view .home { display: none; }
-.view.is-active { display: block; animation: viewIn 0.22s ease-out; }
-.home { animation: viewIn 0.18s ease-out; }
-@keyframes viewIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+.view.is-active { display: block; animation: viewIn 0.24s ease-out; }
+@keyframes viewIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
 
+/* «Назад» на странице — только в браузере; в Telegram есть родная кнопка в шапке */
 .back {
   display: inline-flex; align-items: center; gap: 6px;
   color: var(--accent);
   font-size: 17px;
   padding: 6px 0;
-  margin-bottom: 6px;
+  margin-bottom: 2px;
 }
-.back i { width: 10px; height: 10px; border-left: 2.5px solid currentColor; border-bottom: 2.5px solid currentColor; transform: rotate(45deg); margin-left: 3px; }
-.vt { font-size: 30px; font-weight: 700; letter-spacing: -0.025em; margin: 4px 4px 16px; }
+.back i { width: 10px; height: 10px; border-left: 2.5px solid currentColor; border-bottom: 2.5px solid currentColor; transform: rotate(45deg); margin-left: 3px; border-radius: 1px; }
+body.tg-native .back { display: none; }
 
-.card {
-  background: var(--card);
-  border-radius: var(--r);
-  padding: 16px;
-  margin-bottom: 16px;
-  box-shadow: var(--shadow);
-}
-.card p { color: var(--hint); margin-bottom: 14px; font-size: 15px; }
-.btn {
+/* шапка как у профиля в Telegram */
+.phead { text-align: center; padding: 14px 0 18px; }
+.hero {
   display: block;
-  text-align: center;
-  background: var(--accent);
-  color: #fff;
-  font-weight: 600;
-  padding: 13px;
-  border-radius: 11px;
-  transition: opacity 0.12s, transform 0.12s;
+  width: 100px; height: 100px;
+  margin: 0 auto 12px;
+  border-radius: 50%;
+  object-fit: cover;
+  background: var(--card);
 }
-.btn:active { opacity: 0.85; transform: scale(0.99); }
+.vt { font-size: 22px; font-weight: 600; letter-spacing: -0.01em; margin: 4px 4px 14px; }
+.phead .vt { margin: 0; }
+.vt-c { text-align: center; }
+.psub { color: var(--hint); font-size: 15px; margin-top: 2px; }
+.psub a { color: var(--accent); }
 
-/* ── нижнее окно (выбор темы) ── */
+.card p { color: var(--text); font-size: 16px; line-height: 1.45; }
+.card .clb { display: block; color: var(--hint); font-size: 13.5px; margin-top: 6px; }
+#channelText, .glitch { white-space: pre-line; }
+
+/* ═══════════ «СЛОМАННЫЙ» ТЕКСТ В «О СЕБЕ» ═══════════ */
+.glitch-card .glitch { color: var(--hint); margin: 0; font-size: 16px; line-height: 1.5; }
+.glitch .gl {
+  color: #ff3b30;
+  font-weight: 700;
+  font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  display: inline-block;
+  animation: glIn 0.18s steps(2) both;
+}
+@keyframes glIn {
+  0%   { transform: translate(-1px, 1px); opacity: 0.3; }
+  50%  { transform: translate(1px, -1px); }
+  100% { transform: none; opacity: 1; }
+}
+
+/* ═══════════ НИЖНЕЕ ОКНО «ТЕМА» ═══════════ */
 .sheet {
   position: fixed; inset: 0;
   z-index: 90;
-  background: rgba(0, 0, 0, 0.45);
+  background: rgba(0, 0, 0, 0.4);
   display: flex; align-items: flex-end; justify-content: center;
+  animation: shFade 0.22s ease both;
 }
 .sheet[hidden] { display: none; }
 .sheet-box {
   width: 100%; max-width: 520px;
-  max-height: 80vh;
+  max-height: 85vh;
   overflow: auto;
-  background: var(--bg);
-  border-radius: 18px 18px 0 0;
-  padding: 14px 16px calc(20px + env(safe-area-inset-bottom, 0px));
+  background: var(--card);
+  border-radius: 14px 14px 0 0;
+  padding: 8px 16px calc(18px + env(safe-area-inset-bottom, 0px));
+  animation: shUp 0.3s cubic-bezier(0.32, 0.72, 0, 1) both;
 }
-.sheet-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
-.sheet-head b { font-size: 18px; }
-.link { color: var(--accent); font-weight: 600; margin-left: 14px; }
-.sheet-box { box-shadow: 0 -4px 30px rgba(0, 0, 0, 0.25); }
-.row[hidden] { display: none; }
+.sheet.closing { animation: shFade 0.2s ease reverse both; }
+.sheet.closing .sheet-box { animation: shDown 0.2s ease-in both; }
+@keyframes shFade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes shUp { from { transform: translateY(100%); } to { transform: none; } }
+@keyframes shDown { from { transform: none; } to { transform: translateY(100%); } }
+.grab { width: 36px; height: 5px; border-radius: 3px; background: var(--hint); opacity: 0.35; margin: 0 auto 6px; }
+.sheet-head { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; min-height: 44px; margin-bottom: 10px; }
+.sheet-head b { grid-column: 2; font-size: 17px; font-weight: 600; }
+.sheet-head span { grid-column: 3; justify-self: end; }
 
-/* ═══════════════════════════════════════════════
-   ТЕМЫ: КРАСНАЯ И ЖЁЛТАЯ
-   ═══════════════════════════════════════════════ */
-body.theme-red {
-  --bg: #170a0b;
-  --card: #261315;
-  --line: rgba(255, 140, 140, 0.12);
-  --text: #fff4f4;
-  --hint: #b9898c;
-  --accent: #ff4d4f;
-  --press: #36191c;
-}
-body.theme-red .avatar { background: linear-gradient(160deg, #ff6b6b, #c81e2a); }
-body.theme-red .tag { background: rgba(255, 77, 79, 0.16); }
-
-body.theme-yellow {
-  --bg: #fff5cc;
-  --card: #fffdf3;
-  --line: rgba(130, 95, 0, 0.16);
-  --text: #2b2200;
-  --hint: #9a874a;
-  --accent: #d38f00;
-  --press: #fbedb9;
-  --shadow: 0 1px 2px rgba(130, 95, 0, 0.08);
-}
-body.theme-yellow .avatar { background: linear-gradient(160deg, #ffd84d, #f0a500); }
-body.theme-yellow .tag { background: rgba(211, 143, 0, 0.14); }
-
-/* окно выбора темы */
-.sw {
-  width: 30px; height: 30px; flex: none;
-  border-radius: 8px;
+/* плитки тем — как выбор темы чата в Telegram */
+.tgrid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+.tile { display: flex; flex-direction: column; align-items: center; gap: 7px; min-width: 0; }
+.tprev {
   position: relative;
-  box-shadow: inset 0 0 0 1px rgba(127, 127, 127, 0.35);
-}
-.sw::after {
-  content: ""; position: absolute;
-  right: 5px; bottom: 5px;
-  width: 10px; height: 10px; border-radius: 50%;
-}
-.sw-dark   { background: #1c1c1e; }  .sw-dark::after   { background: #f97316; }
-.sw-light  { background: #ffffff; }  .sw-light::after  { background: #f97316; }
-.sw-red    { background: #261315; }  .sw-red::after    { background: #ff4d4f; }
-.sw-yellow { background: #fff5cc; }  .sw-yellow::after { background: #f0a500; }
-.tick { flex: none; width: 20px; text-align: center; }
-.row.is-on .tick::after { content: "✓"; color: var(--accent); font-weight: 700; font-size: 18px; }
-#themeSheet .group { margin-bottom: 4px; }
-
-/* аватарка Mini App */
-.avatar, body.theme-red .avatar, body.theme-yellow .avatar {
-  background: #1d1720;
+  width: 100%;
+  aspect-ratio: 3 / 4;
+  border-radius: 12px;
   overflow: hidden;
-  box-shadow: 0 6px 20px rgba(240, 93, 14, 0.25);
+  display: flex; flex-direction: column; justify-content: flex-end; gap: 5px;
+  padding: 8px 7px;
+  box-shadow: inset 0 0 0 1px rgba(127, 127, 127, 0.22);
+  transition: transform 0.15s;
 }
-.avatar img { display: block; width: 100%; height: 100%; object-fit: cover; }
-
-
-/* фото-иконки «Мой канал» и «О себе» */
-.ri-ph { background: none; overflow: hidden; }
-.hero {
-  display: block;
-  width: 96px; height: 96px;
-  margin: 6px auto 12px;
-  border-radius: 26px;
-  object-fit: cover;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.22);
+.tile:active .tprev { transform: scale(0.95); }
+.tprev i { display: block; height: 13px; border-radius: 7px; }
+.tprev i:nth-child(1) { width: 70%; align-self: flex-start; border-bottom-left-radius: 3px; }
+.tprev i:nth-child(2) { width: 58%; align-self: flex-end; border-bottom-right-radius: 3px; }
+.tprev i:nth-child(3) { width: 46%; align-self: flex-start; border-bottom-left-radius: 3px; }
+.tile b { font-size: 13px; font-weight: 500; color: var(--text); }
+.tile.is-on .tprev { box-shadow: 0 0 0 2px var(--card), 0 0 0 4px var(--accent); }
+.tile.is-on b { color: var(--accent); font-weight: 600; }
+.tile .tick {
+  position: absolute; right: 5px; top: 5px;
+  width: 18px; height: 18px; border-radius: 50%;
+  background: var(--accent); color: #fff;
+  display: none; place-items: center;
+  font-size: 11px; font-weight: 800; line-height: 1;
 }
-.vt-c { text-align: center; }
+.tile.is-on .tick { display: grid; }
+.tile.is-on .tick::after { content: "✓"; }
+
+.tp-dark   { background: #0e1621; }
+.tp-dark i:nth-child(odd)   { background: #182533; } .tp-dark i:nth-child(2)   { background: #2b5278; }
+.tp-light  { background: #b5cf9f; }
+.tp-light i:nth-child(odd)  { background: #ffffff; } .tp-light i:nth-child(2)  { background: #effdde; }
+.tp-red    { background: #150a0b; }
+.tp-red i:nth-child(odd)    { background: #2d1518; } .tp-red i:nth-child(2)    { background: #e5383b; }
+.tp-yellow { background: #ffd96a; }
+.tp-yellow i:nth-child(odd) { background: #fffdf4; } .tp-yellow i:nth-child(2) { background: #f0a500; }
 
 /* ═══════════ ГЛАВНЫЙ ЭКРАН «ТЕЛЕФОН» ═══════════ */
+/* обои Telegram с узором */
 :root {
-  --wall:
-    radial-gradient(90% 55% at 0% 0%, rgba(124, 77, 255, 0.38), transparent 70%),
-    radial-gradient(90% 60% at 100% 100%, rgba(249, 115, 22, 0.34), transparent 70%),
-    linear-gradient(180deg, #14121c, #0e0f11);
-  --wdg: rgba(28, 28, 30, 0.82);
-  --wtext: #fff;
+  --pat: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='150' height='150' viewBox='0 0 150 150' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='26' cy='34' r='6.5'/%3E%3Ccircle cx='16' cy='23' r='3'/%3E%3Ccircle cx='23.5' cy='17' r='3'/%3E%3Ccircle cx='32' cy='18' r='3'/%3E%3Ccircle cx='38' cy='26' r='3'/%3E%3Cpath d='M112 20a12 12 0 1 0 8 19 9.5 9.5 0 0 1-8-19z'/%3E%3Cpath d='M68 62l3.4 7.6 8.2.8-6.2 5.4 1.9 8-7.3-4.3-7.3 4.3 1.9-8-6.2-5.4 8.2-.8z'/%3E%3Cpath d='M98 106l30-12-10 27-6-9zM112 112l16-18'/%3E%3Ccircle cx='28' cy='112' r='5'/%3E%3Cpath d='M74 124v10M69 129h10'/%3E%3Cpath d='M128 62v8M124 66h8'/%3E%3C/svg%3E");
 }
-body.theme-light {
-  --wall:
-    radial-gradient(90% 55% at 0% 0%, rgba(122, 162, 255, 0.45), transparent 70%),
-    radial-gradient(90% 60% at 100% 100%, rgba(255, 166, 102, 0.45), transparent 70%),
-    linear-gradient(180deg, #eef1fb, #f6efe9);
-  --wdg: rgba(255, 255, 255, 0.85);
-  --wtext: #111;
+body:not(.in-view) {
+  background-color: var(--wall-base);
+  background-image: var(--wall);
+  background-attachment: fixed;
+  min-height: 100vh;
 }
-body.theme-red {
-  --wall:
-    radial-gradient(90% 55% at 0% 0%, rgba(255, 77, 79, 0.35), transparent 70%),
-    radial-gradient(90% 60% at 100% 100%, rgba(255, 140, 60, 0.25), transparent 70%),
-    linear-gradient(180deg, #1f0b0d, #120708);
-  --wdg: rgba(40, 18, 20, 0.85);
-  --wtext: #fff;
+/* узор лежит отдельным слоем, чтобы красился в цвет темы */
+body:not(.in-view)::before, .lock::before {
+  content: "";
+  position: fixed; inset: 0;
+  pointer-events: none;
+  background: var(--pat-c);
+  -webkit-mask: var(--pat) 0 0 / 190px 190px repeat;
+  mask: var(--pat) 0 0 / 190px 190px repeat;
+  z-index: 0;
 }
-body.theme-yellow {
-  --wall:
-    radial-gradient(90% 55% at 0% 0%, rgba(255, 214, 77, 0.6), transparent 70%),
-    radial-gradient(90% 60% at 100% 100%, rgba(255, 150, 40, 0.38), transparent 70%),
-    linear-gradient(180deg, #fff7d6, #ffefc2);
-  --wdg: rgba(255, 252, 238, 0.88);
-  --wtext: #2a2000;
-}
-
-/* обои на весь экран, пока открыт рабочий стол */
-body:not(.in-view) { background: var(--wall); background-color: var(--bg); min-height: 100vh; }
-body:not(.in-view) .app { padding-top: 6px; }
+.lock::before { position: absolute; }
+body:not(.in-view) .app { padding-top: 4px; position: relative; z-index: 1; }
 
 .phone {
   min-height: calc(100vh - 34px - env(safe-area-inset-bottom, 0px));
   display: flex;
   flex-direction: column;
-  color: var(--wtext);
+  color: var(--label);
 }
 
 /* статус-бар */
@@ -313,13 +391,14 @@ body:not(.in-view) .app { padding-top: 6px; }
   padding: 0 10px;
   font-size: 15px; font-weight: 600;
   font-variant-numeric: tabular-nums;
+  text-shadow: var(--label-shadow);
 }
-.sb-ic { display: flex; align-items: center; gap: 6px; }
+.sb-ic { display: flex; align-items: center; gap: 6px; filter: drop-shadow(0 1px 1.5px rgba(0, 0, 0, 0.35)); }
 .sb-ic svg { height: 11px; width: auto; }
 .sb-bat {
   width: 24px; height: 12px;
   border: 1.5px solid currentColor; border-radius: 4px;
-  padding: 1.5px; position: relative; opacity: 0.95;
+  padding: 1.5px; position: relative;
 }
 .sb-bat::after {
   content: ""; position: absolute; right: -4px; top: 3px;
@@ -336,18 +415,35 @@ body:not(.in-view) .app { padding-top: 6px; }
 }
 .wdg {
   background: var(--wdg);
+  color: var(--wdg-text);
   border-radius: 22px;
   aspect-ratio: 1 / 1;
   padding: 16px;
   display: flex; flex-direction: column;
-  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.18);
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.14);
 }
 .wdg-clock { justify-content: flex-end; }
 .w-city { color: var(--accent); font-size: 13px; font-weight: 600; margin-bottom: auto; }
 .w-time { font-size: 46px; font-weight: 700; letter-spacing: -0.04em; line-height: 1; font-variant-numeric: tabular-nums; }
 .w-date { margin-top: 6px; font-size: 13.5px; color: var(--hint); }
 .wdg-me { align-items: center; justify-content: center; text-align: center; }
-.wdg-me .avatar { width: 64px; height: 64px; margin: 0 0 10px; }
+.avatar {
+  width: 64px; height: 64px;
+  margin: 0 0 10px;
+  border-radius: 50%;
+  overflow: hidden;
+  background: var(--card);
+  position: relative;
+}
+.avatar img { display: block; width: 100%; height: 100%; object-fit: cover; }
+/* зелёная точка «в сети», как в Telegram */
+.wdg-me .avatar::after {
+  content: ""; position: absolute; right: 2px; bottom: 2px;
+  width: 13px; height: 13px; border-radius: 50%;
+  background: #4fce5d; box-shadow: 0 0 0 2.5px var(--wdg);
+}
+.wdg-me .avatar { overflow: visible; }
+.wdg-me .avatar img { border-radius: 50%; }
 .wdg-me b { font-size: 15px; font-weight: 600; }
 .wdg-me small { color: var(--hint); font-size: 12.5px; margin-top: 2px; }
 
@@ -364,7 +460,7 @@ body:not(.in-view) .app { padding-top: 6px; }
   display: flex; flex-direction: column; align-items: center;
   gap: 7px;
   min-width: 0;
-  color: var(--wtext);
+  color: var(--label);
 }
 .sc-ic {
   width: 62px; height: 62px;
@@ -372,17 +468,22 @@ body:not(.in-view) .app { padding-top: 6px; }
   overflow: hidden;
   display: grid; place-items: center;
   color: #fff;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.22);
-  transition: transform 0.12s ease, filter 0.12s ease;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.22);
+  transition: transform 0.15s ease, filter 0.15s ease;
 }
 .sc-ic img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .sc-ic svg { width: 30px; height: 30px; }
+.sc-ic.ri-gray { background: linear-gradient(180deg, #a0a0a6, #74747a); }
+.sc-ic.ri-blue { background: linear-gradient(180deg, #5cb4ff, #2c8ae8); }
+.sc-ic.ri-red  { background: linear-gradient(180deg, #ff6a60, #e0362e); }
+.sc-ic.ri-gold { background: linear-gradient(180deg, #ffcf4a, #eba300); }
 .sc:active .sc-ic { transform: scale(0.9); filter: brightness(0.85); }
 @media (hover: hover) { .sc:hover .sc-ic { filter: brightness(1.08); } }
 .sc-lb {
   max-width: 100%;
   font-size: 12px; font-weight: 500;
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  text-shadow: var(--label-shadow);
 }
 .badge {
   position: absolute; top: -6px; left: 50%; margin-left: 18px;
@@ -390,7 +491,6 @@ body:not(.in-view) .app { padding-top: 6px; }
   border-radius: 999px;
   background: #ff3b30; color: #fff;
   font-size: 10.5px; font-weight: 700; line-height: 1.3;
-  box-shadow: 0 0 0 2px var(--bg);
 }
 .badge[hidden] { display: none; }
 
@@ -400,11 +500,12 @@ body:not(.in-view) .app { padding-top: 6px; }
   margin: auto auto 0;
   border-radius: 3px;
   background: currentColor;
-  opacity: 0.35;
+  opacity: 0.55;
 }
 @media (max-width: 360px) {
   .sc-ic { width: 54px; height: 54px; border-radius: 15px; }
   .w-time { font-size: 38px; }
+  .tgrid { gap: 7px; }
 }
 
 /* ═══════════ ЭКРАН БЛОКИРОВКИ ═══════════ */
@@ -412,9 +513,9 @@ body.locked { overflow: hidden; }
 .lock {
   position: fixed; inset: 0;
   z-index: 1000;
-  background: var(--wall);
-  background-color: var(--bg);
-  color: var(--wtext);
+  background-color: var(--wall-base);
+  background-image: var(--wall);
+  color: var(--label);
   touch-action: none;
   user-select: none; -webkit-user-select: none;
   cursor: grab;
@@ -427,15 +528,17 @@ body.locked { overflow: hidden; }
 .lock.open { transform: translate3d(0, -105%, 0) !important; }
 .lock.open .lk-shackle { transform: translateY(-3px); }
 .lk-in {
+  position: relative; z-index: 1;
   height: 100%;
   max-width: 520px;
   margin: 0 auto;
   padding: calc(26px + env(safe-area-inset-top, 0px)) 18px calc(14px + env(safe-area-inset-bottom, 0px));
   display: flex; flex-direction: column; align-items: center;
+  text-shadow: var(--label-shadow);
 }
-.lk-pad svg { width: 22px; height: 22px; display: block; }
+.lk-pad svg { width: 22px; height: 22px; display: block; filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.4)); }
 .lk-shackle { transition: transform 0.25s ease; }
-.lk-date { margin-top: 14px; font-size: 18px; font-weight: 600; opacity: 0.9; }
+.lk-date { margin-top: 14px; font-size: 18px; font-weight: 600; }
 .lk-time {
   font-size: clamp(72px, 24vw, 104px);
   font-weight: 700;
@@ -444,21 +547,24 @@ body.locked { overflow: hidden; }
   margin-top: 2px;
   font-variant-numeric: tabular-nums;
 }
+/* уведомление — как пуш от Telegram */
 .lk-note {
   margin-top: 34px;
   width: 100%;
   display: flex; align-items: center; gap: 11px;
-  padding: 12px 14px;
-  border-radius: 20px;
+  padding: 11px 13px;
+  border-radius: 18px;
   background: var(--wdg);
-  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.18);
+  color: var(--wdg-text);
+  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.18);
   text-align: left;
+  text-shadow: none;
 }
-.lk-note img { width: 38px; height: 38px; border-radius: 10px; flex: none; }
+.lk-note img { width: 40px; height: 40px; border-radius: 50%; flex: none; }
 .lk-nt { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
-.lk-nt b { font-size: 14.5px; font-weight: 600; }
-.lk-nt span { font-size: 13.5px; opacity: 0.85; }
-.lk-note small { align-self: flex-start; font-size: 12px; color: var(--hint); }
+.lk-nt b { font-size: 15px; font-weight: 600; }
+.lk-nt span { font-size: 14px; color: var(--wdg-text); opacity: 0.85; }
+.lk-note small { align-self: flex-start; font-size: 12.5px; color: var(--hint); }
 
 .lk-bottom {
   margin-top: auto;
@@ -470,9 +576,8 @@ body.locked { overflow: hidden; }
   width: 52px; height: 52px;
   border-radius: 50%;
   display: grid; place-items: center;
-  background: var(--wdg);
-  color: var(--wtext);
-  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.18);
+  background: rgba(0, 0, 0, 0.32);
+  color: #fff;
   transition: transform 0.12s, background 0.15s, color 0.15s;
 }
 .lk-btn svg { width: 22px; height: 22px; }
@@ -480,7 +585,7 @@ body.locked { overflow: hidden; }
 .lk-btn.on { background: #fff; color: #111; }
 .lk-hint {
   display: flex; flex-direction: column; align-items: center; gap: 6px;
-  font-size: 13px; font-weight: 500; opacity: 0.8;
+  font-size: 13px; font-weight: 500;
   animation: lkHint 2s ease-in-out infinite;
 }
 .lk-arrow {
@@ -489,24 +594,21 @@ body.locked { overflow: hidden; }
   transform: rotate(45deg);
   border-radius: 2px;
 }
-@keyframes lkHint { 0%, 100% { transform: translateY(0); opacity: 0.55; } 50% { transform: translateY(-6px); opacity: 1; } }
-.lk-bar {
-  width: 134px; height: 5px; border-radius: 3px;
-  background: currentColor; opacity: 0.45;
-}
+@keyframes lkHint { 0%, 100% { transform: translateY(0); opacity: 0.6; } 50% { transform: translateY(-6px); opacity: 1; } }
+.lk-bar { width: 134px; height: 5px; border-radius: 3px; background: currentColor; opacity: 0.6; }
 
 /* тапнул вместо свайпа — экран подпрыгивает */
 .lock.nudge { animation: lkNudge 0.5s ease; }
 @keyframes lkNudge { 0%, 100% { transform: translateY(0); } 35% { transform: translateY(-34px); } 65% { transform: translateY(4px); } }
 
 /* фонарик: тёплое пятно света сверху */
-.lock.torch::before {
-  content: ""; position: absolute; inset: 0; pointer-events: none;
+.lock.torch .lk-in::before {
+  content: ""; position: fixed; inset: 0; pointer-events: none;
   background: radial-gradient(60% 45% at 50% 0%, rgba(255, 244, 200, 0.55), transparent 70%);
 }
 /* «камера»: вспышка */
 .lock.flash::after {
-  content: ""; position: absolute; inset: 0; pointer-events: none;
+  content: ""; position: absolute; inset: 0; pointer-events: none; z-index: 2;
   background: #fff;
   animation: lkFlash 0.45s ease-out forwards;
 }
@@ -515,10 +617,7 @@ body.locked { overflow: hidden; }
 /* рабочий стол «подъезжает» из-за экрана блокировки */
 .home { transition: transform 0.45s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.45s; }
 body.locked .home { transform: scale(calc(0.92 + 0.08 * var(--lk, 0))); opacity: calc(0.3 + 0.7 * var(--lk, 0)); }
-body.locked .lock.drag ~ .app .home, body.locked.dragging .home { transition: none; }
-@media (prefers-reduced-motion: reduce) {
-  .lk-hint, .lock.nudge { animation: none; }
-}
+body.locked.dragging .home { transition: none; }
 
 /* ═══════════ ОТКРЫТИЕ ЯРЛЫКА КАК ПРИЛОЖЕНИЯ ═══════════ */
 .zoom {
@@ -547,80 +646,61 @@ body.locked .lock.drag ~ .app .home, body.locked.dragging .home { transition: no
 }
 .zoom-face img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .zoom-face svg { width: 30px; height: 30px; }
-/* открытие: иконка растворяется в приложении; закрытие: приложение превращается в иконку */
+.zoom-face.ri-gray { background: linear-gradient(180deg, #a0a0a6, #74747a); }
+.zoom-face.ri-blue { background: linear-gradient(180deg, #5cb4ff, #2c8ae8); }
+.zoom-face.ri-red  { background: linear-gradient(180deg, #ff6a60, #e0362e); }
+.zoom-face.ri-gold { background: linear-gradient(180deg, #ffcf4a, #eba300); }
 .zoom.opening .zoom-face { animation: zFace 0.42s ease forwards; }
 .zoom.closing .zoom-face { animation: zFaceIn 0.42s ease forwards; }
 @keyframes zFace { 0%, 12% { opacity: 1; } 60%, 100% { opacity: 0; } }
 @keyframes zFaceIn { 0%, 35% { opacity: 0; } 85%, 100% { opacity: 1; } }
 
-/* рабочий стол уезжает «вглубь» при открытии и возвращается при закрытии */
 body.zooming .home { animation: none; }
 body.zoom-out-home .home { transform: scale(1.12); opacity: 0; }
 body.zooming .view.is-active { animation: none; }
 
-/* ── «сломанный» текст в «О себе» ── */
-.glitch-card { margin-bottom: 16px; }
-.glitch { font-size: 16px; line-height: 1.5; }
-.glitch .gl {
-  color: var(--accent);
-  font-weight: 700;
-  font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
-  display: inline-block;
-  animation: glIn 0.18s steps(2) both;
+@media (prefers-reduced-motion: reduce) {
+  .lk-hint, .lock.nudge, .sheet, .sheet-box, .view.is-active { animation: none; }
 }
-@keyframes glIn {
-  0%   { transform: translate(-1px, 1px); opacity: 0.3; }
-  50%  { transform: translate(1px, -1px); }
-  100% { transform: none; opacity: 1; }
-}
-.glitch-card .glitch { color: var(--text); margin: 0; font-size: 16px; }
-
-/* серый текст, красные символы */
-.glitch-card .glitch { color: var(--hint); }
-.glitch .gl { color: #ff3b30; }
-
-.ri-steam { background: linear-gradient(180deg, #2a475e, #171a21); }
 
 /* ═══════════ АДМИНКА ═══════════ */
 .a-status { display: flex; align-items: center; gap: 12px; }
 .a-status b { display: block; font-weight: 600; }
-.a-status small { color: var(--hint); font-size: 13px; }
+.a-status small { color: var(--hint); font-size: 13.5px; }
 .a-ok {
-  width: 34px; height: 34px; flex: none;
+  width: 36px; height: 36px; flex: none;
   border-radius: 50%;
   display: grid; place-items: center;
-  background: rgba(34, 197, 94, 0.15); color: #22c55e;
+  background: var(--ok); color: #fff;
   font-weight: 800;
 }
-.a-form { display: flex; flex-direction: column; gap: 14px; }
+.a-form { display: flex; flex-direction: column; gap: 14px; padding: 14px 16px 16px; }
 .a-field { display: flex; flex-direction: column; gap: 6px; }
-.a-lb { display: flex; justify-content: space-between; font-size: 13px; font-weight: 600; color: var(--hint); }
-.a-cnt { font-style: normal; font-weight: 500; font-variant-numeric: tabular-nums; opacity: 0.8; }
+.a-lb { display: flex; justify-content: space-between; font-size: 13px; font-weight: 500; color: var(--hint); }
+.a-cnt { font-style: normal; font-variant-numeric: tabular-nums; opacity: 0.8; }
 .a-input {
   width: 100%;
-  padding: 11px 12px;
+  padding: 11px 13px;
   border-radius: 10px;
-  border: 1px solid var(--line);
-  background: var(--bg);
+  border: 0;
+  background: var(--field);
   color: var(--text);
-  font: inherit; font-size: 15px;
+  font: inherit; font-size: 16px;
   outline: none;
-  transition: border-color 0.15s;
+  box-shadow: inset 0 0 0 1px var(--line);
+  transition: box-shadow 0.15s;
 }
-.a-input:focus { border-color: var(--accent); }
+.a-input::placeholder { color: var(--hint); opacity: 0.7; }
+.a-input:focus { box-shadow: inset 0 0 0 2px var(--accent); }
 .a-area { resize: vertical; min-height: 64px; line-height: 1.45; }
 .a-actions { display: flex; flex-direction: column; gap: 10px; margin: 4px 0 6px; }
-.a-actions .btn, .a-row .btn { width: 100%; border: 0; cursor: pointer; font: inherit; font-weight: 600; }
-.btn:disabled { opacity: 0.6; cursor: default; }
-.btn-ghost { background: var(--card); color: var(--accent); box-shadow: inset 0 0 0 1px var(--line); }
-.a-danger { color: #ef4444; }
-.a-reset { margin: 2px auto 0; font-size: 14px; }
+.a-actions .btn, .a-row .btn { width: 100%; }
+.a-danger { color: var(--danger); background: rgba(236, 57, 66, 0.12); }
+.a-reset { margin: 2px auto 0; font-size: 15px; font-weight: 500; }
 .a-msg { text-align: center; font-size: 14px; font-weight: 600; min-height: 20px; margin: 6px 4px 4px; color: var(--hint); }
-.a-msg.is-ok { color: #22c55e; }
-.a-msg.is-err { color: #ef4444; }
-.a-hint { margin: 0 !important; font-size: 13.5px !important; line-height: 1.45; }
+.a-msg.is-ok { color: var(--ok); }
+.a-msg.is-err { color: var(--danger); }
+.a-hint { margin: 0 !important; font-size: 14px !important; line-height: 1.45; color: var(--hint) !important; }
 .a-hint b { color: var(--text); font-weight: 600; }
 .a-row { display: flex; gap: 8px; }
-.a-tstate { color: var(--hint); font-size: 12.5px; text-align: center; }
-/* переносы строк из админки сохраняются */
-.glitch, #channelText { white-space: pre-line; }
+.a-tstate { color: var(--hint); font-size: 13px; text-align: center; }

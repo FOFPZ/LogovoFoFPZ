@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="theme-color" content="#0e0f11" />
+  <meta name="theme-color" content="#0e1621" />
   <!-- защита: на страницу нельзя подсунуть чужие скрипты -->
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://telegram.org; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://api.github.com; font-src 'self'; frame-src 'self' tg:; object-src 'none'; base-uri 'self'; form-action 'none'" />
   <meta name="referrer" content="no-referrer" />
@@ -14,7 +14,7 @@
 
   <link rel="preconnect" href="https://telegram.org" />
 
-  <link rel="stylesheet" href="css/style.css?v=33" />
+  <link rel="stylesheet" href="css/style.css?v=34" />
   <link rel="icon" href="img/avatar-64.png" type="image/png" />
   <link rel="apple-touch-icon" href="img/avatar.jpg" />
 </head>
@@ -105,22 +105,30 @@
     <!-- ══════════ КАНАЛ ══════════ -->
     <section class="view" id="view-channel">
       <button class="back" data-back><i></i>Назад</button>
-      <img class="hero" src="img/hero_channel.jpg" alt="" width="96" height="96">
-      <h2 class="vt vt-c">Мой канал</h2>
+      <div class="phead">
+        <img class="hero" src="img/hero_channel.jpg" alt="" width="100" height="100">
+        <h2 class="vt vt-c">Мой канал</h2>
+        <p class="psub">@LogovoFoFPZ</p>
+      </div>
       <div class="card">
         <p id="channelText">Главное логово в Telegram — новости, анонсы и всё важное в одном месте. Жду тебя!</p>
-        <a class="btn" href="https://t.me/LogovoFoFPZ" target="_blank" rel="noopener">Открыть канал</a>
+        <small class="clb">Описание</small>
       </div>
+      <a class="btn" href="https://t.me/LogovoFoFPZ" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M20.7 4.3 3.4 11c-1.2.5-1.1 1.2-.2 1.5l4.4 1.4 1.7 5.2c.2.6.4.8.8.8s.6-.2.9-.5l2.2-2.1 4.5 3.3c.8.5 1.4.2 1.6-.8l2.9-13.7c.3-1.3-.4-1.8-1.5-1.3zM9 13.5l9-5.7c.4-.3.8-.1.5.2l-7.5 6.8-.3 3.2z"/></svg>Открыть канал</a>
     </section>
 
     <!-- ══════════ О СЕБЕ ══════════ -->
     <section class="view" id="view-about">
       <button class="back" data-back><i></i>Назад</button>
-      <img class="hero" src="img/hero_about.jpg" alt="" width="96" height="96">
-      <h2 class="vt vt-c">О себе</h2>
+      <div class="phead">
+        <img class="hero" src="img/hero_about.jpg" alt="" width="100" height="100">
+        <h2 class="vt vt-c">О себе</h2>
+        <p class="psub">автор канала Логово FoFPZ</p>
+      </div>
       <div class="card glitch-card">
         <p class="glitch" id="aboutGlitch" aria-label="Привет, я тот кто сломался. Я бываю злым, или добрым, зависит от настроения, если ты хочешь поговорить со мной - моя анонка снизу, там напиши, хочешь поговорить - пиши.">Привет, я тот кто сломался. Я бываю злым, или добрым, зависит от настроения, если ты хочешь поговорить со мной - моя анонка снизу, там напиши, хочешь поговорить - пиши.</p>
       </div>
+      <p class="sec">Связаться</p>
       <div class="group">
         <a class="row" href="https://t.me/anonkafemboyyyybot" target="_blank" rel="noopener">
           <span class="ri ri-blue"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="8" width="16" height="12" rx="3.5"/><path d="M12 4v4"/><circle cx="12" cy="3.5" r="1"/><path d="M9 13v1M15 13v1"/></svg></span>
@@ -145,23 +153,24 @@
 
     <!-- выбор темы -->
     <div class="sheet" id="themeSheet" hidden>
-      <div class="sheet-box">
+      <div class="sheet-box" role="dialog" aria-label="Тема">
+        <div class="grab" aria-hidden="true"></div>
         <div class="sheet-head">
           <b>Тема</b>
           <span><button class="link" data-tclose>Готово</button></span>
         </div>
-        <div class="group">
-          <button class="row" data-theme="dark"><span class="sw sw-dark"></span><span class="rt"><b>Тёмная</b><small>Классика ночью</small></span><span class="tick"></span></button>
-          <button class="row" data-theme="light"><span class="sw sw-light"></span><span class="rt"><b>Светлая</b><small>Как днём в Telegram</small></span><span class="tick"></span></button>
-          <button class="row" data-theme="red"><span class="sw sw-red"></span><span class="rt"><b>Красная</b><small>Тёмная с красным</small></span><span class="tick"></span></button>
-          <button class="row" data-theme="yellow"><span class="sw sw-yellow"></span><span class="rt"><b>Жёлтая</b><small>Светлая и тёплая</small></span><span class="tick"></span></button>
+        <div class="tgrid">
+          <button class="tile" data-theme="dark"><span class="tprev tp-dark"><i></i><i></i><i></i><em class="tick"></em></span><b>Тёмная</b></button>
+          <button class="tile" data-theme="light"><span class="tprev tp-light"><i></i><i></i><i></i><em class="tick"></em></span><b>Светлая</b></button>
+          <button class="tile" data-theme="red"><span class="tprev tp-red"><i></i><i></i><i></i><em class="tick"></em></span><b>Красная</b></button>
+          <button class="tile" data-theme="yellow"><span class="tprev tp-yellow"><i></i><i></i><i></i><em class="tick"></em></span><b>Жёлтая</b></button>
         </div>
       </div>
     </div>
 
   </main>
 
-  <script src="js/app.js?v=27"></script>
+  <script src="js/app.js?v=28"></script>
   <script src="js/admin.js?v=1"></script>
 </body>
 </html>

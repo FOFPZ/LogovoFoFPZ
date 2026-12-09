@@ -11,6 +11,7 @@
       if (style === "impact") tg.HapticFeedback.impactOccurred("light");
       else if (style === "success") tg.HapticFeedback.notificationOccurred("success");
       else if (style === "warning") tg.HapticFeedback.notificationOccurred("warning");
+      else if (style === "select") tg.HapticFeedback.selectionChanged();
     } catch (e) {}
   }
 
@@ -22,6 +23,11 @@
       if (typeof tg.disableClosingConfirmation === "function") tg.disableClosingConfirmation();
       // чтобы прокрутка списков не сворачивала Mini App
       if (typeof tg.disableVerticalSwipes === "function") tg.disableVerticalSwipes();
+      // внутри Telegram «Назад» — родная кнопка в шапке, свою прячем
+      if (tg.platform && tg.platform !== "unknown" && tg.BackButton &&
+          (typeof tg.isVersionAtLeast !== "function" || tg.isVersionAtLeast("6.1"))) {
+        document.body.classList.add("tg-native");
+      }
 
       document.addEventListener("click", function (e) {
         var a = e.target.closest && e.target.closest("a[href]");
@@ -64,9 +70,73 @@
     return "dark";
   }
 
+  /* цвета клиента Telegram для тёмной/светлой темы — Mini App выглядит «родным» */
+  var TG_VARS = ["--bg", "--card", "--press", "--line", "--text", "--hint", "--accent", "--btn",
+    "--btn-text", "--soft", "--field", "--sec-head", "--wdg", "--wdg-text", "--danger"];
+  function hexRgb(h) {
+    var m = /^#?([0-9a-f]{6})$/i.exec(String(h || "").trim());
+    if (!m) return null;
+    var n = parseInt(m[1], 16);
+    return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+  }
+  function mix(a, b, k) {
+    var x = hexRgb(a), y = hexRgb(b);
+    if (!x || !y) return a;
+    return "#" + x.map(function (v, i) {
+      return ("0" + Math.round(v + (y[i] - v) * k).toString(16)).slice(-2);
+    }).join("");
+  }
+  function rgba(h, a) { var c = hexRgb(h); return c ? "rgba(" + c.join(",") + "," + a + ")" : ""; }
+  function tgColors(name) {
+    var st = document.body.style;
+    TG_VARS.forEach(function (v) { st.removeProperty(v); });
+    if (!tg || !tg.themeParams || (name !== "dark" && name !== "light")) return;
+    if (tg.colorScheme !== name) return;               // тема Telegram другая — свои цвета
+    var p = tg.themeParams;
+    var bg = p.secondary_bg_color, card = p.section_bg_color || p.bg_color;
+    if (!hexRgb(bg) || !hexRgb(card) || !hexRgb(p.text_color)) return;
+    if (bg.toLowerCase() === card.toLowerCase() && hexRgb(p.bg_color)) card = p.bg_color;
+    var accent = p.accent_text_color || p.link_color || p.button_color;
+    var set = function (k, v) { if (v) st.setProperty(k, v); };
+    set("--bg", bg);
+    set("--card", card);
+    set("--press", mix(card, p.text_color, 0.07));
+    set("--line", rgba(p.section_separator_color || p.text_color, p.section_separator_color ? 1 : 0.08));
+    set("--text", p.text_color);
+    set("--hint", p.subtitle_text_color || p.hint_color);
+    set("--accent", accent);
+    set("--btn", p.button_color);
+    set("--btn-text", p.button_text_color);
+    set("--soft", rgba(accent, 0.12));
+    set("--field", bg);
+    set("--sec-head", p.section_header_text_color || p.hint_color);
+    set("--wdg", card);
+    set("--wdg-text", p.text_color);
+    set("--danger", p.destructive_text_color);
+  }
+
+  /* цвет шапки и низа Telegram под текущий экран */
+  function syncChrome() {
+    var cs = getComputedStyle(document.body);
+    var home = !document.body.classList.contains("in-view");
+    var c = (cs.getPropertyValue(home ? "--wall-base" : "--bg") || "").trim();
+    if (!hexRgb(c)) return;
+    var meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) meta.setAttribute("content", c);
+    if (!tg) return;
+    try {
+      if (typeof tg.setHeaderColor === "function") tg.setHeaderColor(c);
+      if (typeof tg.setBackgroundColor === "function") tg.setBackgroundColor(c);
+      if (typeof tg.setBottomBarColor === "function") tg.setBottomBarColor(c);
+    } catch (e) {}
+  }
+
+  var themeNow = "dark";
   function applyTheme(name, persist) {
     var t = THEMES[name] || THEMES.dark;
+    themeNow = THEMES[name] ? name : "dark";
     ALL_CLS.forEach(function (c) { document.body.classList.toggle(c, t.cls.indexOf(c) >= 0); });
+    tgColors(themeNow);
     if (persist) {
       try { localStorage.setItem(THEME_KEY, name); } catch (e) {}
     }
@@ -75,25 +145,41 @@
     document.querySelectorAll("[data-theme]").forEach(function (r) {
       r.classList.toggle("is-on", r.getAttribute("data-theme") === name);
     });
-    var meta = document.querySelector('meta[name="theme-color"]');
-    if (meta) meta.setAttribute("content", t.bg);
-    if (tg) {
-      try {
-        if (typeof tg.setHeaderColor === "function") tg.setHeaderColor(t.bg);
-        if (typeof tg.setBackgroundColor === "function") tg.setBackgroundColor(t.bg);
-      } catch (e) {}
-    }
+    syncChrome();
+  }
+  if (tg && typeof tg.onEvent === "function") {
+    try { tg.onEvent("themeChanged", function () { applyTheme(themeNow, false); }); } catch (e) {}
   }
 
   /* окно выбора темы */
   var elSheet = document.getElementById("themeSheet");
-  function openThemes() { if (elSheet) { elSheet.hidden = false; haptic("impact"); } }
-  function closeThemes() { if (elSheet) elSheet.hidden = true; }
+  var sheetTimer = null;
+  function sheetOpen() { return elSheet && !elSheet.hidden && !elSheet.classList.contains("closing"); }
+  function openThemes() {
+    if (!elSheet) return;
+    clearTimeout(sheetTimer);
+    elSheet.classList.remove("closing");
+    elSheet.hidden = false;
+    haptic("impact");
+    if (tg && tg.BackButton) try { tg.BackButton.show(); } catch (e) {}
+  }
+  function closeThemes() {
+    if (!sheetOpen()) return;
+    elSheet.classList.add("closing");
+    sheetTimer = setTimeout(function () { elSheet.hidden = true; elSheet.classList.remove("closing"); }, 200);
+    if (tg && tg.BackButton && !document.body.classList.contains("in-view")) try { tg.BackButton.hide(); } catch (e) {}
+  }
+  window.LogovoSheet = { open: sheetOpen, close: closeThemes };
   if (elThemeRow) elThemeRow.addEventListener("click", openThemes);
   if (elSheet) {
     elSheet.addEventListener("click", function (e) {
       var r = e.target.closest && e.target.closest("[data-theme]");
-      if (r) { applyTheme(r.getAttribute("data-theme"), true); haptic("impact"); return; }
+      if (r) {
+        var nm = r.getAttribute("data-theme");
+        if (nm !== themeNow) haptic("select");
+        applyTheme(nm, true);
+        return;
+      }
       if (e.target === elSheet || (e.target.closest && e.target.closest("[data-tclose]"))) closeThemes();
     });
   }
@@ -307,6 +393,7 @@
     document.body.classList.add("in-view");
     window.scrollTo(0, 0);
     if (backBtn) try { backBtn.show(); } catch (e) {}
+    syncChrome();
     if (!quiet) haptic("impact");
   }
 
@@ -315,6 +402,7 @@
     document.body.classList.remove("in-view");
     window.scrollTo(0, 0);
     if (backBtn) try { backBtn.hide(); } catch (e) {}
+    syncChrome();
   }
 
   /* ════════ ОТКРЫТИЕ «КАК НАСТОЯЩЕЕ ПРИЛОЖЕНИЕ» ════════ */
@@ -406,6 +494,8 @@
   document.querySelectorAll("[data-back]").forEach(function (btn) {
     btn.addEventListener("click", goHome);
   });
-  if (backBtn) try { backBtn.onClick(goHome); } catch (e) {}
+  // родная «Назад»: сначала закрывает окно темы, потом приложение
+  if (backBtn) try { backBtn.onClick(function () { if (sheetOpen()) closeThemes(); else goHome(); }); } catch (e) {}
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape" && sheetOpen()) closeThemes(); });
 
 })();
