@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#08080a" />
   <!-- защита: на страницу нельзя подсунуть чужие скрипты -->
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://telegram.org; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://api.github.com; font-src 'self'; frame-src 'self' tg:; object-src 'none'; base-uri 'self'; form-action 'none'" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://telegram.org; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://t.me https://*.telegram.org https://*.t.me; connect-src 'self' https://api.github.com; font-src 'self'; frame-src 'self' tg:; object-src 'none'; base-uri 'self'; form-action 'none'" />
   <meta name="referrer" content="no-referrer" />
   <title>Логово FoFPZ</title>
   <meta name="description" content="Mini App канала Логово FoFPZ — канал и автор." />
@@ -14,7 +14,7 @@
 
   <link rel="preconnect" href="https://telegram.org" />
 
-  <link rel="stylesheet" href="css/style.css?v=37" />
+  <link rel="stylesheet" href="css/style.css?v=38" />
   <link rel="icon" href="img/avatar-64.png?v=4" type="image/png" />
   <link rel="apple-touch-icon" href="img/avatar.jpg?v=4" />
 </head>
@@ -39,9 +39,20 @@
         <small>сейчас</small>
       </div>
 
+      <!-- вход через Telegram -->
+      <div class="lk-login" id="lkLogin">
+        <div class="lk-ava" id="lkAva"><span id="lkIni">?</span><img id="lkPhoto" alt="" hidden referrerpolicy="no-referrer"></div>
+        <b class="lk-name" id="lkName">Гость</b>
+        <small class="lk-user" id="lkUser">Открой через Telegram, чтобы войти</small>
+        <button class="lk-tg" type="button" id="lkGo">
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.7 4.3 3.4 11c-1.2.5-1.1 1.2-.2 1.5l4.4 1.4 1.7 5.2c.2.6.4.8.8.8s.6-.2.9-.5l2.2-2.1 4.5 3.3c.8.5 1.4.2 1.6-.8l2.9-13.7c.3-1.3-.4-1.8-1.5-1.3zM9 13.5l9-5.7c.4-.3.8-.1.5.2l-7.5 6.8-.3 3.2z"/></svg>
+          <span id="lkGoTxt">Войти через Telegram</span>
+        </button>
+      </div>
+
       <div class="lk-bottom">
         <button class="lk-btn" type="button" data-lkbtn="torch" aria-label="Фонарик"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 2h10v4l-2 4v11a1 1 0 0 1-1 1h-4a1 1 0 0 1-1-1V10L7 6z"/><path d="M7 6h10M12 13v3"/></svg></button>
-        <div class="lk-hint"><i class="lk-arrow"></i><span>Потяни вверх, чтобы открыть</span></div>
+        <div class="lk-hint"><i class="lk-arrow"></i><span id="lkHint">или потяни вверх</span></div>
         <button class="lk-btn" type="button" data-lkbtn="cam" aria-label="Камера"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.5" r="3.5"/></svg></button>
       </div>
       <div class="lk-bar"></div>
@@ -72,7 +83,7 @@
         <div class="wdg wdg-me">
           <div class="avatar"><img src="img/avatar.jpg?v=4" alt="Логово FoFPZ" width="64" height="64"></div>
           <b>Логово FoFPZ</b>
-          <small>Mini App канала</small>
+          <small id="wHello">Mini App канала</small>
         </div>
       </div>
 
@@ -147,7 +158,7 @@
 
   </main>
 
-  <script src="js/app.js?v=29"></script>
-  <script src="js/admin.js?v=1"></script>
+  <script src="js/app.js?v=30"></script>
+  <script src="js/admin.js?v=2"></script>
 </body>
 </html>

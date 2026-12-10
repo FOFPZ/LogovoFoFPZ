@@ -114,7 +114,7 @@
     }
 
     lock.addEventListener("pointerdown", function (e) {
-      if (done || (e.target.closest && e.target.closest(".lk-btn"))) return;
+      if (done || (e.target.closest && e.target.closest(".lk-btn, .lk-tg"))) return;
       startY = e.clientY; t0 = Date.now(); dy = 0;
       lock.classList.add("drag");
       try { lock.setPointerCapture(e.pointerId); } catch (err) {}
@@ -157,6 +157,52 @@
       });
     });
     try { lock.focus({ preventScroll: true }); } catch (e) {}
+
+    /* ── вход через Telegram ── */
+    var BOT_LINK = "https://t.me/lOGOvoFoFPZ_Bot";
+    var $ = function (id) { return document.getElementById(id); };
+    var u = tg && tg.initDataUnsafe && tg.initDataUnsafe.user;
+    var go = $("lkGo");
+    if (u && u.id) {
+      var name = [u.first_name, u.last_name].filter(Boolean).join(" ") || "Без имени";
+      $("lkName").textContent = name;
+      $("lkUser").textContent = (u.username ? "@" + u.username + " · " : "") + "проверяю вход…";
+      $("lkGoTxt").textContent = "Войти как " + (u.first_name || name);
+      $("lkIni").textContent = ((u.first_name || "").charAt(0) + (u.last_name || "").charAt(0)).toUpperCase() || "?";
+      var ph = $("lkPhoto");
+      if (u.photo_url && /^https:\/\//.test(u.photo_url)) {
+        ph.onload = function () { ph.hidden = false; };
+        ph.onerror = function () { ph.hidden = true; };
+        ph.src = u.photo_url;
+      }
+      var hello = $("wHello");
+      if (hello) hello.textContent = "Привет, " + (u.first_name || name) + " 🖤";
+      lock.setAttribute("aria-label", "Войти как " + name);
+    } else {
+      $("lkIni").textContent = "?";
+      document.getElementById("lkLogin").classList.add("guest");
+    }
+    function onAuth(v) {
+      if (!u || !u.id) return;
+      var tail = v && Number(v.id) === Number(u.id) ? "✓ подтверждено Telegram" : "Telegram";
+      $("lkUser").textContent = (u.username ? "@" + u.username + " · " : "") + tail;
+      $("lkLogin").classList.toggle("ok", !!(v && Number(v.id) === Number(u.id)));
+    }
+    if ("LogovoVerified" in window) onAuth(window.LogovoVerified);
+    window.addEventListener("logovo:auth", function (e) { onAuth(e.detail); });
+
+    go.addEventListener("click", function () {
+      if (done) return;
+      if (!u || !u.id) {                         // открыто не в Telegram — ведём в бота
+        haptic("impact");
+        window.open(BOT_LINK, "_blank", "noopener");
+        return;
+      }
+      go.classList.add("is-busy");
+      haptic("impact");
+      setTimeout(function () { go.classList.add("is-done"); }, 260);
+      setTimeout(unlock, 560);
+    });
   })();
 
   /* ════════ «СЛОМАННЫЙ» ТЕКСТ В «О СЕБЕ» ════════ */

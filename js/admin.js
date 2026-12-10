@@ -253,6 +253,9 @@
   }
 
   verifyTelegram().then(function (u) {
+    // сообщаем экрану блокировки: вход подтверждён подписью Telegram (или нет)
+    window.LogovoVerified = u || null;
+    try { window.dispatchEvent(new CustomEvent("logovo:auth", { detail: u || null })); } catch (e) {}
     if (!u || Number(u.id) !== ADMIN_ID) return;
     user = u;
     var row = $("adminRow");

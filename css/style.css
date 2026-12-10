@@ -666,3 +666,78 @@ body::after {
   box-shadow: inset 0 0 0 1px rgba(102, 192, 244, 0.25);
 }
 .ri.ri-steam svg { width: 19px; height: 19px; }
+
+/* ═══════════ ВХОД ЧЕРЕЗ TELEGRAM (экран блокировки) ═══════════ */
+.lk-login {
+  margin-top: auto;
+  width: 100%;
+  max-width: 340px;
+  display: flex; flex-direction: column; align-items: center;
+  text-shadow: none;
+}
+.lk-login + .lk-bottom { margin-top: 18px; }
+.lk-ava {
+  position: relative;
+  width: 76px; height: 76px;
+  border-radius: 50%;
+  display: grid; place-items: center;
+  background: radial-gradient(120% 120% at 30% 20%, #3a0f14, #120607);
+  color: #f0f0f2;
+  font-size: 28px; font-weight: 600; letter-spacing: 0.02em;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.12), 0 0 0 5px rgba(229, 51, 60, 0.1), 0 10px 34px rgba(229, 51, 60, 0.22);
+  overflow: hidden;
+}
+.lk-ava img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.lk-ava img[hidden] { display: none; }
+.lk-login.ok .lk-ava::after {
+  content: "✓";
+  position: absolute; right: 0; bottom: 0;
+  width: 22px; height: 22px; border-radius: 50%;
+  display: grid; place-items: center;
+  background: #2aabee; color: #fff;
+  font-size: 12px; font-weight: 800;
+  box-shadow: 0 0 0 2.5px #08080a;
+}
+/* у круга overflow:hidden — галочку выносим отдельным слоем */
+.lk-login.ok .lk-ava { overflow: visible; }
+.lk-login.ok .lk-ava img { border-radius: 50%; }
+.lk-name {
+  margin-top: 10px;
+  font-size: 19px; font-weight: 600; color: #f0f0f2;
+  max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.lk-user {
+  margin-top: 2px;
+  font-size: 13.5px; color: #8a8a90;
+  max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.lk-login.ok .lk-user { color: #9fb8c8; }
+.lk-tg {
+  margin-top: 14px;
+  width: 100%;
+  min-height: 50px;
+  display: flex; align-items: center; justify-content: center; gap: 9px;
+  border-radius: 14px;
+  background: linear-gradient(180deg, #2aabee, #1e8fd0);
+  color: #fff;
+  font-size: 16px; font-weight: 600;
+  box-shadow: 0 8px 26px rgba(42, 171, 238, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+  transition: transform 0.15s, filter 0.15s, background 0.25s;
+  cursor: pointer;
+}
+.lk-tg svg { width: 21px; height: 21px; flex: none; transition: transform 0.3s; }
+.lk-tg span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.lk-tg:active { transform: scale(0.97); filter: brightness(0.92); }
+.lk-tg.is-busy svg { transform: translate(14px, -10px) scale(0.6); opacity: 0; transition: transform 0.26s ease-in, opacity 0.26s; }
+.lk-tg.is-done { background: linear-gradient(180deg, #34c759, #28a745); box-shadow: 0 8px 26px rgba(52, 199, 89, 0.3); }
+.lk-tg.is-done span::before { content: "✓ "; }
+/* гость (открыто не в Telegram) */
+.lk-login.guest .lk-ava { background: #141416; color: #66666c; }
+
+@media (max-height: 660px) {
+  .lk-note { margin-top: 18px; }
+  .lk-ava { width: 60px; height: 60px; font-size: 22px; }
+  .lk-name { margin-top: 7px; font-size: 17px; }
+  .lk-tg { margin-top: 10px; min-height: 46px; }
+  .lk-login + .lk-bottom { margin-top: 12px; }
+}
