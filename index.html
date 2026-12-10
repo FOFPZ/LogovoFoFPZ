@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="theme-color" content="#0e1621" />
+  <meta name="theme-color" content="#08080a" />
   <!-- защита: на страницу нельзя подсунуть чужие скрипты -->
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://telegram.org; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://api.github.com; font-src 'self'; frame-src 'self' tg:; object-src 'none'; base-uri 'self'; form-action 'none'" />
   <meta name="referrer" content="no-referrer" />
@@ -14,14 +14,12 @@
 
   <link rel="preconnect" href="https://telegram.org" />
 
-  <link rel="stylesheet" href="css/style.css?v=35" />
-  <link rel="icon" href="img/avatar-64.png?v=3" type="image/png" />
-  <link rel="apple-touch-icon" href="img/avatar.jpg?v=3" />
+  <link rel="stylesheet" href="css/style.css?v=36" />
+  <link rel="icon" href="img/avatar-64.png?v=4" type="image/png" />
+  <link rel="apple-touch-icon" href="img/avatar.jpg?v=4" />
 </head>
-<body class="locked">
+<body class="locked dark">
 
-  <!-- ранний выбор темы — без мигания -->
-  <script src="js/theme.js?v=2"></script>
 
   <!-- ══════════ ЭКРАН БЛОКИРОВКИ (ради прикола) ══════════ -->
   <div class="lock" id="lock" tabindex="0" aria-label="Потяни вверх, чтобы открыть">
@@ -36,8 +34,8 @@
       <div class="lk-time" id="lkTime">--:--</div>
 
       <div class="lk-note">
-        <img src="img/avatar-64.png?v=3" alt="" width="38" height="38">
-        <div class="lk-nt"><b id="lkNoteTitle">Логово FoFPZ</b><span id="lkNoteText">Добро пожаловать в логово! 🤍 Потяни вверх, чтобы войти.</span></div>
+        <img src="img/avatar-64.png?v=4" alt="" width="38" height="38">
+        <div class="lk-nt"><b id="lkNoteTitle">Логово FoFPZ</b><span id="lkNoteText">Добро пожаловать в логово! 🖤 Потяни вверх, чтобы войти.</span></div>
         <small>сейчас</small>
       </div>
 
@@ -72,7 +70,7 @@
           <span class="w-date" id="wDate"></span>
         </div>
         <div class="wdg wdg-me">
-          <div class="avatar"><img src="img/avatar.jpg?v=3" alt="Логово FoFPZ" width="64" height="64"></div>
+          <div class="avatar"><img src="img/avatar.jpg?v=4" alt="Логово FoFPZ" width="64" height="64"></div>
           <b>Логово FoFPZ</b>
           <small>Mini App канала</small>
         </div>
@@ -81,17 +79,12 @@
       <!-- ярлыки -->
       <div class="scs">
         <button class="sc" data-go="channel">
-          <span class="sc-ic"><img src="img/app_channel.jpg?v=2" alt=""></span>
+          <span class="sc-ic"><img src="img/app_channel.jpg?v=4" alt=""></span>
           <span class="sc-lb">Мой канал</span>
         </button>
         <button class="sc" data-go="about">
-          <span class="sc-ic"><img src="img/app_about.jpg?v=2" alt=""></span>
+          <span class="sc-ic"><img src="img/app_about.jpg?v=4" alt=""></span>
           <span class="sc-lb">О себе</span>
-        </button>
-        <button class="sc" id="themeRow">
-          <span class="sc-ic ri-gray" id="themeIco"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.5 13.2A8.5 8.5 0 1 1 10.8 3.5a6.6 6.6 0 0 0 9.7 9.7z"/></svg></span>
-          <span class="sc-lb">Тема</span>
-          <span id="themeVal" hidden>Тёмная</span>
         </button>
         <button class="sc" data-go="admin" id="adminRow" hidden>
           <span class="sc-ic ri-red"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 4.5 6v6c0 4.8 3.2 7.9 7.5 9 4.3-1.1 7.5-4.2 7.5-9V6z"/><path d="m9 12 2 2 4-4"/></svg></span>
@@ -106,7 +99,7 @@
     <section class="view" id="view-channel">
       <button class="back" data-back><i></i>Назад</button>
       <div class="phead">
-        <img class="hero" src="img/hero_channel.jpg?v=2" alt="" width="100" height="100">
+        <img class="hero" src="img/hero_channel.jpg?v=4" alt="" width="100" height="100">
         <h2 class="vt vt-c">Мой канал</h2>
         <p class="psub">@LogovoFoFPZ</p>
       </div>
@@ -121,7 +114,7 @@
     <section class="view" id="view-about">
       <button class="back" data-back><i></i>Назад</button>
       <div class="phead">
-        <img class="hero" src="img/hero_about.jpg?v=2" alt="" width="100" height="100">
+        <img class="hero" src="img/hero_about.jpg?v=4" alt="" width="100" height="100">
         <h2 class="vt vt-c">О себе</h2>
         <p class="psub">автор канала Логово FoFPZ</p>
       </div>
@@ -151,26 +144,10 @@
       <div id="adminBody"></div>
     </section>
 
-    <!-- выбор темы -->
-    <div class="sheet" id="themeSheet" hidden>
-      <div class="sheet-box" role="dialog" aria-label="Тема">
-        <div class="grab" aria-hidden="true"></div>
-        <div class="sheet-head">
-          <b>Тема</b>
-          <span><button class="link" data-tclose>Готово</button></span>
-        </div>
-        <div class="tgrid">
-          <button class="tile" data-theme="dark"><span class="tprev tp-dark"><i></i><i></i><i></i><em class="tick"></em></span><b>Тёмная</b></button>
-          <button class="tile" data-theme="light"><span class="tprev tp-light"><i></i><i></i><i></i><em class="tick"></em></span><b>Светлая</b></button>
-          <button class="tile" data-theme="red"><span class="tprev tp-red"><i></i><i></i><i></i><em class="tick"></em></span><b>Красная</b></button>
-          <button class="tile" data-theme="yellow"><span class="tprev tp-yellow"><i></i><i></i><i></i><em class="tick"></em></span><b>Жёлтая</b></button>
-        </div>
-      </div>
-    </div>
 
   </main>
 
-  <script src="js/app.js?v=28"></script>
+  <script src="js/app.js?v=29"></script>
   <script src="js/admin.js?v=1"></script>
 </body>
 </html>
